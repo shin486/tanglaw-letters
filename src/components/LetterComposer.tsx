@@ -87,16 +87,22 @@ export function LetterComposer({
     today: string;
     minDate: string;
     maxDate: string;
+    maxYears: number;
     sixMonths: string;
     oneYear: string;
     twoYears: string;
+    fiveYears: string;
+    tenYears: string;
   }>({
     today: "",
     minDate: "",
     maxDate: "",
+    maxYears: 10,
     sixMonths: "",
     oneYear: "",
     twoYears: "",
+    fiveYears: "",
+    tenYears: "",
   });
 
   const [recipientEmail, setRecipientEmail] = useState("");
@@ -123,19 +129,25 @@ export function LetterComposer({
     const now = new Date();
     const today = getManilaTodayString(now);
     const minDate = getMinDeliverDate(now);
-    const maxDate = getMaxDeliverDate(now, getConfiguredMaxYears());
+    const maxYears = getConfiguredMaxYears();
+    const maxDate = getMaxDeliverDate(now, maxYears);
     const sixMonths = addMonthsToDateString(today, 6);
     const oneYear = addMonthsToDateString(today, 12);
     const twoYears = addMonthsToDateString(today, 24);
+    const fiveYears = addMonthsToDateString(today, 60);
+    const tenYears = addMonthsToDateString(today, 120);
 
     startTransition(() => {
       setDateLimits({
         today,
         minDate,
         maxDate,
+        maxYears,
         sixMonths: sixMonths <= maxDate ? sixMonths : maxDate,
         oneYear: oneYear <= maxDate ? oneYear : maxDate,
-        twoYears: twoYears <= maxDate ? twoYears : maxDate,
+        twoYears: twoYears <= maxDate ? twoYears : "",
+        fiveYears: fiveYears <= maxDate ? fiveYears : "",
+        tenYears: tenYears <= maxDate ? tenYears : "",
       });
       setDeliverDate((prev) => prev || (oneYear <= maxDate ? oneYear : maxDate));
     });
@@ -363,6 +375,8 @@ export function LetterComposer({
     { label: "6 Months", value: dateLimits.sixMonths },
     { label: "1 Year — Tanglaw Anniversary", value: dateLimits.oneYear },
     { label: "2 Years", value: dateLimits.twoYears },
+    { label: "5 Years", value: dateLimits.fiveYears },
+    { label: "10 Years", value: dateLimits.tenYears },
   ].filter((item, idx, arr) => {
     if (!item.value) return false;
     return arr.findIndex((other) => other.value === item.value) === idx;
@@ -620,7 +634,11 @@ export function LetterComposer({
 
               <div className={styles.field}>
                 <label htmlFor="deliver-date" className={styles.label}>
-                  Pick Any Custom Date
+                  Pick Any Custom Date{" "}
+                  <span className={styles.optional}>
+                    (up to {dateLimits.maxYears}{" "}
+                    {dateLimits.maxYears === 1 ? "year" : "years"} ahead)
+                  </span>
                 </label>
                 <input
                   id="deliver-date"

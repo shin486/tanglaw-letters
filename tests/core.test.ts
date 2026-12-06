@@ -5,6 +5,7 @@ import {
   addMonthsToDateString,
   computeDeliverAtUtc,
   formatDisplayDate,
+  getConfiguredMaxYears,
   getManilaTodayString,
   isValidDateString,
 } from "@/lib/dates";
@@ -122,6 +123,44 @@ test("validation: rejects mismatched emails, unconfirmed modal, past dates; acce
     assert.equal(valid.data.recipientEmail, "alex@gmail.com");
     assert.equal(valid.data.senderName, "Present Alex");
     assert.equal(valid.data.subject, DEFAULT_LETTER_SUBJECT);
+  }
+});
+
+test("validation: enforces 10-year max delivery horizon and clamps oversized env config", () => {
+  const previousMaxYears = process.env.NEXT_PUBLIC_MAX_DELIVERY_YEARS;
+  try {
+    delete process.env.NEXT_PUBLIC_MAX_DELIVERY_YEARS;
+    assert.equal(getConfiguredMaxYears(), 10);
+
+    process.env.NEXT_PUBLIC_MAX_DELIVERY_YEARS = "25";
+    assert.equal(getConfiguredMaxYears(), 10);
+
+    const refNow = new Date("2027-01-23T04:00:00.000Z"); // 2027-01-23 12:00 PHT
+    const schema = buildCreateLetterSchema(refNow);
+
+    const exactTenYears = schema.safeParse({
+      recipientEmail: "alex@gmail.com",
+      confirmEmail: "alex@gmail.com",
+      body: "Ten years from Tanglaw II!",
+      deliverDate: "2037-01-23",
+      manualConfirmed: true,
+    });
+    assert.equal(exactTenYears.success, true);
+
+    const overTenYears = schema.safeParse({
+      recipientEmail: "alex@gmail.com",
+      confirmEmail: "alex@gmail.com",
+      body: "Too far into the future.",
+      deliverDate: "2037-01-24",
+      manualConfirmed: true,
+    });
+    assert.equal(overTenYears.success, false);
+  } finally {
+    if (previousMaxYears === undefined) {
+      delete process.env.NEXT_PUBLIC_MAX_DELIVERY_YEARS;
+    } else {
+      process.env.NEXT_PUBLIC_MAX_DELIVERY_YEARS = previousMaxYears;
+    }
   }
 });
 

@@ -11,7 +11,7 @@ Attendees scan a QR code (or use a booth tablet), write a letter to their future
 - **Frictionless Letter Composer (`/`)**:
   - Recipient Email + Confirm Email + Gmail typo fixer (*"Did you mean `gmail.com`?"*) + `@dlsl.edu.ph` personal-Gmail tip.
   - Reflection prompt helper, warm lantern-parchment editor, live word/char counter.
-  - Quick date presets (`6 Months`, `1 Year — Tanglaw Anniversary`, `2 Years`) + free custom date picker.
+  - Quick date presets (`6 Months`, `1 Year — Tanglaw Anniversary`, `2 Years`, `5 Years`, `10 Years`) + free custom date picker (up to 10 years max).
   - Mandatory manual double-check confirmation modal (**"Release My Lantern"**).
   - Booth tablet **Kiosk Mode** via `/?kiosk=1` (auto-resets 15s after sealing).
 - **Local QR Code Studio (`/qr`)**:

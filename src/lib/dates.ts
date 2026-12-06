@@ -95,12 +95,17 @@ export function addMonthsToDateString(dateStr: string, months: number): string {
   return `${targetYear}-${pad2(targetMonthIndex + 1)}-${pad2(clampedDay)}`;
 }
 
+export const MAX_DELIVERY_YEARS_LIMIT = 10;
+
 export function getConfiguredMaxYears(): number {
-  const raw = Number(process.env.NEXT_PUBLIC_MAX_DELIVERY_YEARS ?? "3");
+  const raw = Number(
+    process.env.NEXT_PUBLIC_MAX_DELIVERY_YEARS ??
+      String(MAX_DELIVERY_YEARS_LIMIT)
+  );
   if (!Number.isFinite(raw) || raw < 1) {
-    return 3;
+    return MAX_DELIVERY_YEARS_LIMIT;
   }
-  return Math.min(Math.floor(raw), 20);
+  return Math.min(Math.floor(raw), MAX_DELIVERY_YEARS_LIMIT);
 }
 
 export function getMinDeliverDate(now: Date = new Date()): string {
