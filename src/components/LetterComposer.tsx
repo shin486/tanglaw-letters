@@ -1,0 +1,759 @@
+"use client";
+
+import React, {
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  addMonthsToDateString,
+  formatDisplayDate,
+  getConfiguredMaxYears,
+  getManilaTodayString,
+  getMaxDeliverDate,
+  getMinDeliverDate,
+} from "@/lib/dates";
+import {
+  isSchoolEmail,
+  normalizeEmail,
+  suggestCorrectedEmail,
+} from "@/lib/email-guards";
+import {
+  DEFAULT_LETTER_SUBJECT,
+  MAX_BODY_LENGTH,
+  MIN_BODY_LENGTH,
+} from "@/lib/validation";
+import { ConfirmLetterModal } from "./ConfirmLetterModal";
+import { LanternSuccess } from "./LanternSuccess";
+import styles from "./composer.module.css";
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          callback: (token: string) => void;
+          "expired-callback"?: () => void;
+          "error-callback"?: () => void;
+          theme?: "light" | "dark" | "auto";
+        }
+      ) => string;
+      reset?: (widgetId: string) => void;
+      remove?: (widgetId: string) => void;
+    };
+  }
+}
+
+const REFLECTION_PROMPTS = [
+  "What grace or small miracle from this season are you most grateful for today?",
+  "What do you hope your future self still holds onto when this letter arrives?",
+  "Write a gentle encouragement for a season when your future self might feel tired.",
+  "What prayer, dream, or milestone in your studies or career are you entrusting to time?",
+  "If you are writing to someone else at Tanglaw II, what memory from today do you want them never to forget?",
+];
+
+interface SavedReceipt {
+  id: string;
+  recipientEmail: string;
+  deliverDate: string;
+  deliverDateDisplay: string;
+  deliverTimeDisplay: string;
+}
+
+interface LetterComposerProps {
+  eventName: string;
+  eventTagline: string;
+  requirePasscode: boolean;
+  turnstileSiteKey: string;
+}
+
+export function LetterComposer({
+  eventName,
+  eventTagline,
+  requirePasscode,
+  turnstileSiteKey,
+}: LetterComposerProps) {
+  const searchParams = useSearchParams();
+  const kioskMode = searchParams.get("kiosk") === "1";
+
+  const [dateLimits, setDateLimits] = useState<{
+    today: string;
+    minDate: string;
+    maxDate: string;
+    sixMonths: string;
+    oneYear: string;
+    twoYears: string;
+  }>({
+    today: "",
+    minDate: "",
+    maxDate: "",
+    sixMonths: "",
+    oneYear: "",
+    twoYears: "",
+  });
+
+  const [recipientEmail, setRecipientEmail] = useState("");
+  const [confirmEmail, setConfirmEmail] = useState("");
+  const [senderName, setSenderName] = useState("");
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const [deliverDate, setDeliverDate] = useState("");
+  const [passcode, setPasscode] = useState("");
+  const [website, setWebsite] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+
+  const [promptIdx, setPromptIdx] = useState<number | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [modalOpen, setModalOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<SavedReceipt | null>(null);
+
+  const turnstileRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetId = useRef<string | null>(null);
+
+  const initDates = useCallback(() => {
+    const now = new Date();
+    const today = getManilaTodayString(now);
+    const minDate = getMinDeliverDate(now);
+    const maxDate = getMaxDeliverDate(now, getConfiguredMaxYears());
+    const sixMonths = addMonthsToDateString(today, 6);
+    const oneYear = addMonthsToDateString(today, 12);
+    const twoYears = addMonthsToDateString(today, 24);
+
+    startTransition(() => {
+      setDateLimits({
+        today,
+        minDate,
+        maxDate,
+        sixMonths: sixMonths <= maxDate ? sixMonths : maxDate,
+        oneYear: oneYear <= maxDate ? oneYear : maxDate,
+        twoYears: twoYears <= maxDate ? twoYears : maxDate,
+      });
+      setDeliverDate((prev) => prev || (oneYear <= maxDate ? oneYear : maxDate));
+    });
+  }, []);
+
+  useEffect(() => {
+    initDates();
+  }, [initDates]);
+
+  useEffect(() => {
+    if (!turnstileSiteKey || receipt) return;
+    const container = turnstileRef.current;
+    if (!container) return;
+
+    let cancelled = false;
+    const renderWidget = () => {
+      if (cancelled || !window.turnstile || !turnstileRef.current) return;
+      if (turnstileWidgetId.current) return;
+      turnstileWidgetId.current = window.turnstile.render(turnstileRef.current, {
+        sitekey: turnstileSiteKey,
+        theme: "light",
+        callback: (token: string) => setTurnstileToken(token),
+        "expired-callback": () => setTurnstileToken(""),
+        "error-callback": () => setTurnstileToken(""),
+      });
+    };
+
+    if (window.turnstile) {
+      renderWidget();
+    } else {
+      const existingScript = document.querySelector<HTMLScriptElement>(
+        'script[src*="challenges.cloudflare.com/turnstile"]'
+      );
+      if (!existingScript) {
+        const script = document.createElement("script");
+        script.src =
+          "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        script.onload = renderWidget;
+        document.head.appendChild(script);
+      } else {
+        existingScript.addEventListener("load", renderWidget);
+      }
+    }
+
+    return () => {
+      cancelled = true;
+      if (turnstileWidgetId.current && window.turnstile?.remove) {
+        window.turnstile.remove(turnstileWidgetId.current);
+        turnstileWidgetId.current = null;
+      }
+    };
+  }, [turnstileSiteKey, receipt]);
+
+  const normalizedRecipient = normalizeEmail(recipientEmail);
+  const normalizedConfirm = normalizeEmail(confirmEmail);
+  const emailSuggestion = useMemo(
+    () => suggestCorrectedEmail(recipientEmail),
+    [recipientEmail]
+  );
+  const schoolEmailDetected = useMemo(
+    () => isSchoolEmail(recipientEmail),
+    [recipientEmail]
+  );
+  const emailsMatch =
+    normalizedRecipient.length > 0 &&
+    normalizedConfirm.length > 0 &&
+    normalizedRecipient === normalizedConfirm;
+  const emailsMismatch =
+    normalizedConfirm.length > 0 && normalizedRecipient !== normalizedConfirm;
+
+  const wordCount = useMemo(() => {
+    const trimmed = body.trim();
+    if (!trimmed) return 0;
+    return trimmed.split(/\s+/).length;
+  }, [body]);
+
+  const handleCyclePrompt = () => {
+    setPromptIdx((prev) =>
+      prev === null ? 0 : (prev + 1) % REFLECTION_PROMPTS.length
+    );
+  };
+
+  const handleApplySuggestion = (suggested: string) => {
+    setRecipientEmail(suggested);
+    if (!confirmEmail || normalizedConfirm === normalizedRecipient) {
+      setConfirmEmail(suggested);
+    }
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next.recipientEmail;
+      delete next.confirmEmail;
+      return next;
+    });
+  };
+
+  const validateBeforeReview = (): boolean => {
+    const errors: Record<string, string> = {};
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(normalizedRecipient)) {
+      errors.recipientEmail = "Please enter a valid recipient email address.";
+    }
+    if (!emailPattern.test(normalizedConfirm)) {
+      errors.confirmEmail = "Please re-type the recipient email address.";
+    } else if (normalizedRecipient !== normalizedConfirm) {
+      errors.confirmEmail =
+        "Email addresses do not match. Please double-check both fields.";
+    }
+
+    const trimmedBody = body.trim();
+    if (trimmedBody.length < MIN_BODY_LENGTH) {
+      errors.body = `Please write at least ${MIN_BODY_LENGTH} characters in your letter.`;
+    } else if (trimmedBody.length > MAX_BODY_LENGTH) {
+      errors.body = `Your letter must be ${MAX_BODY_LENGTH.toLocaleString()} characters or fewer.`;
+    }
+
+    if (!deliverDate) {
+      errors.deliverDate = "Please pick a delivery date.";
+    } else if (dateLimits.minDate && deliverDate < dateLimits.minDate) {
+      errors.deliverDate = `Choose a date on or after ${dateLimits.minDate}.`;
+    } else if (dateLimits.maxDate && deliverDate > dateLimits.maxDate) {
+      errors.deliverDate = `Choose a date on or before ${dateLimits.maxDate}.`;
+    }
+
+    if (requirePasscode && !passcode.trim()) {
+      errors.passcode = "Please enter the event passcode.";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleReviewClick = (e: React.FormEvent) => {
+    e.preventDefault();
+    setServerError(null);
+    if (validateBeforeReview()) {
+      setModalOpen(true);
+    }
+  };
+
+  const handleConfirmSubmit = async () => {
+    setSubmitting(true);
+    setServerError(null);
+
+    try {
+      const res = await fetch("/api/letters", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recipientEmail: normalizedRecipient,
+          confirmEmail: normalizedConfirm,
+          senderName: senderName.trim(),
+          subject: subject.trim(),
+          body: body.trim(),
+          deliverDate,
+          manualConfirmed: true,
+          passcode: passcode.trim(),
+          turnstileToken,
+          website,
+        }),
+      });
+
+      const data = (await res.json()) as {
+        id?: string;
+        recipientEmail?: string;
+        deliverDate?: string;
+        deliverDateDisplay?: string;
+        deliverTimeDisplay?: string;
+        error?: string;
+        fieldErrors?: Record<string, string>;
+      };
+
+      if (!res.ok || !data.id) {
+        if (data.fieldErrors) {
+          setFieldErrors(data.fieldErrors);
+        }
+        setServerError(
+          data.error || "Could not schedule your letter. Please check your inputs."
+        );
+        if (turnstileWidgetId.current && window.turnstile?.reset) {
+          window.turnstile.reset(turnstileWidgetId.current);
+          setTurnstileToken("");
+        }
+        return;
+      }
+
+      setModalOpen(false);
+      setReceipt({
+        id: data.id,
+        recipientEmail: data.recipientEmail || normalizedRecipient,
+        deliverDate: data.deliverDate || deliverDate,
+        deliverDateDisplay:
+          data.deliverDateDisplay || formatDisplayDate(deliverDate),
+        deliverTimeDisplay: data.deliverTimeDisplay || "8:00 AM PHT",
+      });
+    } catch {
+      setServerError(
+        "Network error while sending. Please check your connection and try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleReset = useCallback(() => {
+    setRecipientEmail("");
+    setConfirmEmail("");
+    setSenderName("");
+    setSubject("");
+    setBody("");
+    setPasscode("");
+    setWebsite("");
+    setTurnstileToken("");
+    setFieldErrors({});
+    setServerError(null);
+    setModalOpen(false);
+    setReceipt(null);
+    setPromptIdx(null);
+    setDeliverDate(dateLimits.oneYear || dateLimits.minDate || "");
+  }, [dateLimits.minDate, dateLimits.oneYear]);
+
+  const presets = [
+    { label: "6 Months", value: dateLimits.sixMonths },
+    { label: "1 Year — Tanglaw Anniversary", value: dateLimits.oneYear },
+    { label: "2 Years", value: dateLimits.twoYears },
+  ].filter((item, idx, arr) => {
+    if (!item.value) return false;
+    return arr.findIndex((other) => other.value === item.value) === idx;
+  });
+
+  return (
+    <div className={styles.shell}>
+      <header className={styles.header}>
+        <p className={styles.orgEyebrow}>
+          Junior Philippine Institute of Accountants · De La Salle Lipa
+        </p>
+        <h1 className={styles.title}>{eventName}</h1>
+        <p className={styles.tagline}>{eventTagline}</p>
+        <p className={styles.intro}>
+          Write a message to your future self or someone dear, double-check your
+          email, and choose the exact date your lantern arrives.
+        </p>
+        {kioskMode ? (
+          <span className={styles.kioskNote}>
+            Booth Kiosk Mode · Auto-resets after each letter
+          </span>
+        ) : null}
+      </header>
+
+      <main className={styles.parchmentCard}>
+        {receipt ? (
+          <LanternSuccess
+            recipientEmail={receipt.recipientEmail}
+            deliverDateDisplay={receipt.deliverDateDisplay}
+            deliverTimeDisplay={receipt.deliverTimeDisplay}
+            kioskMode={kioskMode}
+            onReset={handleReset}
+          />
+        ) : (
+          <form onSubmit={handleReviewClick} noValidate>
+            <div className={styles.section}>
+              <h2 className={styles.sectionTitle}>1. Who Receives This Letter?</h2>
+
+              <div className={styles.gridTwo}>
+                <div className={styles.field}>
+                  <label htmlFor="recipient-email" className={styles.label}>
+                    Recipient Email
+                  </label>
+                  <input
+                    id="recipient-email"
+                    name="recipientEmail"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="yourname@gmail.com"
+                    className={`${styles.input} ${
+                      fieldErrors.recipientEmail ? styles.inputError : ""
+                    }`}
+                    value={recipientEmail}
+                    onChange={(e) => {
+                      setRecipientEmail(e.target.value);
+                      if (fieldErrors.recipientEmail) {
+                        setFieldErrors((p) => ({ ...p, recipientEmail: "" }));
+                      }
+                    }}
+                    required
+                  />
+                  {fieldErrors.recipientEmail ? (
+                    <div className={styles.noticeError}>
+                      {fieldErrors.recipientEmail}
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="confirm-email" className={styles.label}>
+                    Confirm Email <span className={styles.optional}>(type again)</span>
+                  </label>
+                  <input
+                    id="confirm-email"
+                    name="confirmEmail"
+                    type="email"
+                    autoComplete="off"
+                    placeholder="re-type email to double-check"
+                    className={`${styles.input} ${
+                      fieldErrors.confirmEmail || emailsMismatch
+                        ? styles.inputError
+                        : ""
+                    }`}
+                    value={confirmEmail}
+                    onChange={(e) => {
+                      setConfirmEmail(e.target.value);
+                      if (fieldErrors.confirmEmail) {
+                        setFieldErrors((p) => ({ ...p, confirmEmail: "" }));
+                      }
+                    }}
+                    required
+                  />
+                  {fieldErrors.confirmEmail ? (
+                    <div className={styles.noticeError}>
+                      {fieldErrors.confirmEmail}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+              {emailSuggestion ? (
+                <div className={styles.noticeTip}>
+                  <span>
+                    Did you mean <strong>{emailSuggestion}</strong>?
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.inlineFixBtn}
+                    onClick={() => handleApplySuggestion(emailSuggestion)}
+                  >
+                    Use {emailSuggestion}
+                  </button>
+                </div>
+              ) : null}
+
+              {schoolEmailDetected ? (
+                <div className={styles.noticeWarn}>
+                  <span>
+                    <strong>School email detected:</strong> Tip — use your personal{" "}
+                    <code>@gmail.com</code> instead of <code>@dlsl.edu.ph</code>{" "}
+                    so your letter still reaches you after graduation.
+                  </span>
+                </div>
+              ) : null}
+
+              {emailsMismatch && !fieldErrors.confirmEmail ? (
+                <div className={styles.noticeError}>
+                  Emails do not match yet. Please check both fields.
+                </div>
+              ) : null}
+
+              {emailsMatch && !emailSuggestion ? (
+                <div className={styles.noticeMatch}>
+                  Email addresses match: <strong>{normalizedRecipient}</strong>
+                </div>
+              ) : null}
+
+              <div className={styles.gridTwo} style={{ marginTop: "0.95rem" }}>
+                <div className={styles.field}>
+                  <label htmlFor="sender-name" className={styles.label}>
+                    Your Name / From{" "}
+                    <span className={styles.optional}>(optional)</span>
+                  </label>
+                  <input
+                    id="sender-name"
+                    name="senderName"
+                    type="text"
+                    maxLength={80}
+                    placeholder="e.g., Present Self, or your name"
+                    className={styles.input}
+                    value={senderName}
+                    onChange={(e) => setSenderName(e.target.value)}
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="letter-subject" className={styles.label}>
+                    Email Subject{" "}
+                    <span className={styles.optional}>(optional)</span>
+                  </label>
+                  <input
+                    id="letter-subject"
+                    name="subject"
+                    type="text"
+                    maxLength={140}
+                    placeholder={DEFAULT_LETTER_SUBJECT}
+                    className={styles.input}
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.section}>
+              <div className={styles.labelRow} style={{ marginBottom: "0.75rem" }}>
+                <h2 className={styles.sectionTitle} style={{ marginBottom: 0 }}>
+                  2. Write Your Letter
+                </h2>
+                <button
+                  id="reflection-prompt-btn"
+                  type="button"
+                  className={styles.promptBtn}
+                  onClick={handleCyclePrompt}
+                >
+                  {promptIdx === null
+                    ? "Need a reflection prompt?"
+                    : "Another prompt"}
+                </button>
+              </div>
+
+              {promptIdx !== null ? (
+                <div className={styles.promptBox}>
+                  {REFLECTION_PROMPTS[promptIdx]}
+                </div>
+              ) : null}
+
+              <div className={styles.field}>
+                <label htmlFor="letter-body" className="sr-only">
+                  Your future letter message
+                </label>
+                <textarea
+                  id="letter-body"
+                  name="body"
+                  maxLength={MAX_BODY_LENGTH}
+                  placeholder="Dear Future Me,&#10;&#10;Right now at Tanglaw II, I am grateful for..."
+                  className={`${styles.textarea} ${
+                    fieldErrors.body ? styles.inputError : ""
+                  }`}
+                  value={body}
+                  onChange={(e) => {
+                    setBody(e.target.value);
+                    if (fieldErrors.body) {
+                      setFieldErrors((p) => ({ ...p, body: "" }));
+                    }
+                  }}
+                  required
+                />
+                <div className={styles.metaRow}>
+                  <span>
+                    {wordCount} {wordCount === 1 ? "word" : "words"} ·{" "}
+                    {body.length.toLocaleString()} /{" "}
+                    {MAX_BODY_LENGTH.toLocaleString()} chars
+                  </span>
+                  <span>Encrypted safely at rest</span>
+                </div>
+                {fieldErrors.body ? (
+                  <div className={styles.noticeError}>{fieldErrors.body}</div>
+                ) : null}
+              </div>
+            </div>
+
+            <div className={styles.sectionLast}>
+              <h2 className={styles.sectionTitle}>3. Choose Delivery Date</h2>
+
+              <div className={styles.presetRow} role="group" aria-label="Quick date presets">
+                {presets.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    className={`${styles.presetBtn} ${
+                      deliverDate === preset.value ? styles.presetBtnActive : ""
+                    }`}
+                    onClick={() => {
+                      setDeliverDate(preset.value);
+                      if (fieldErrors.deliverDate) {
+                        setFieldErrors((p) => ({ ...p, deliverDate: "" }));
+                      }
+                    }}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className={styles.field}>
+                <label htmlFor="deliver-date" className={styles.label}>
+                  Pick Any Custom Date
+                </label>
+                <input
+                  id="deliver-date"
+                  name="deliverDate"
+                  type="date"
+                  min={dateLimits.minDate || undefined}
+                  max={dateLimits.maxDate || undefined}
+                  className={`${styles.input} ${
+                    fieldErrors.deliverDate ? styles.inputError : ""
+                  }`}
+                  value={deliverDate}
+                  onChange={(e) => {
+                    setDeliverDate(e.target.value);
+                    if (fieldErrors.deliverDate) {
+                      setFieldErrors((p) => ({ ...p, deliverDate: "" }));
+                    }
+                  }}
+                  required
+                />
+                {deliverDate ? (
+                  <p className={styles.datePreview}>
+                    Arrives on{" "}
+                    <strong>{formatDisplayDate(deliverDate)}</strong> at{" "}
+                    <strong>8:00 AM PHT</strong> (Manila time).
+                  </p>
+                ) : null}
+                {fieldErrors.deliverDate ? (
+                  <div className={styles.noticeError}>
+                    {fieldErrors.deliverDate}
+                  </div>
+                ) : null}
+              </div>
+
+              {requirePasscode ? (
+                <div className={styles.field} style={{ marginTop: "1rem" }}>
+                  <label htmlFor="event-passcode" className={styles.label}>
+                    Event Passcode
+                  </label>
+                  <input
+                    id="event-passcode"
+                    name="passcode"
+                    type="text"
+                    placeholder="Ask a JPIA officer for the event code"
+                    className={`${styles.input} ${
+                      fieldErrors.passcode ? styles.inputError : ""
+                    }`}
+                    value={passcode}
+                    onChange={(e) => {
+                      setPasscode(e.target.value);
+                      if (fieldErrors.passcode) {
+                        setFieldErrors((p) => ({ ...p, passcode: "" }));
+                      }
+                    }}
+                  />
+                  {fieldErrors.passcode ? (
+                    <div className={styles.noticeError}>
+                      {fieldErrors.passcode}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {turnstileSiteKey ? (
+                <div className={styles.turnstileWrap} ref={turnstileRef} />
+              ) : null}
+
+              {/* Honeypot field against simple automated bots */}
+              <div className={styles.honeypot} aria-hidden="true">
+                <label htmlFor="website-honeypot">Website</label>
+                <input
+                  id="website-honeypot"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
+
+              <div className={styles.submitArea}>
+                <button
+                  id="review-letter-btn"
+                  type="submit"
+                  className={styles.primaryBtn}
+                >
+                  Review &amp; Confirm Letter
+                </button>
+                <p className={styles.helperCaption}>
+                  You will review your email address and chosen date one last time
+                  before sealing.
+                </p>
+              </div>
+            </div>
+          </form>
+        )}
+      </main>
+
+      <footer className={styles.footer}>
+        <p className={styles.footerBrand}>
+          Junior Philippine Institute of Accountants — De La Salle Lipa Local
+          Chapter (KAIROS JPIA)
+        </p>
+        <div className={styles.footerLinks}>
+          <span>FB: /JPIADELASALLELIPA</span>
+          <span>IG: @kairosjpia</span>
+          <span>TikTok: @kairos.jpia</span>
+          <span>YT: /JPIADLSL-OFFICIAL</span>
+        </div>
+        <nav className={styles.footerNav} aria-label="Event Organizer Tools">
+          <Link href="/qr" className={styles.footerNavLink}>
+            Event QR Code Studio
+          </Link>
+          <Link href="/admin" className={styles.footerNavLink}>
+            Organizer Admin
+          </Link>
+        </nav>
+      </footer>
+
+      {modalOpen ? (
+        <ConfirmLetterModal
+          open={modalOpen}
+          recipientEmail={normalizedRecipient}
+          senderName={senderName}
+          subject={subject}
+          body={body}
+          deliverDate={deliverDate}
+          submitting={submitting}
+          serverError={serverError}
+          onClose={() => setModalOpen(false)}
+          onConfirmSubmit={handleConfirmSubmit}
+        />
+      ) : null}
+    </div>
+  );
+}
