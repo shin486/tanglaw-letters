@@ -225,7 +225,8 @@ test("email-template: escapes HTML and preserves line breaks safely", () => {
   assert.equal(rendered.html.includes("&lt;script&gt;evil()&lt;/script&gt;"), true);
   assert.equal(rendered.html.includes("Second paragraph."), true);
   assert.equal(rendered.html.includes("tanglaw-email-banner.png"), true);
-  assert.equal(rendered.html.includes("tanglaw-email-seal.png"), true);
+  assert.equal(rendered.html.includes("tanglaw-email-seal.png"), false);
+  assert.equal(rendered.html.includes("&#10022;"), true);
   assert.equal(rendered.html.includes("1 year ago"), true);
   assert.equal(rendered.html.includes("Sealed"), true);
   assert.equal(rendered.html.includes("Delivered"), true);

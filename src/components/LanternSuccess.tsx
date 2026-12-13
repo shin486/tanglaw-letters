@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { formatTimeHorizon } from "@/lib/dates";
-import { BrassSealEmblem } from "./LanternArtwork";
 import styles from "./composer.module.css";
 
 interface LanternSuccessProps {
@@ -69,7 +68,6 @@ export function LanternSuccess({
           <span className={styles.summaryHighlight}>{recipientEmail}</span>
         </div>
         <div className={styles.certificateDateRow}>
-          <BrassSealEmblem size={32} className={styles.arrivalSeal} />
           <div className={styles.arrivalCopy}>
             <span className={styles.summaryItemLabel}>Scheduled Arrival</span>
             <span className={styles.arrivalDate}>{deliverDateDisplay}</span>

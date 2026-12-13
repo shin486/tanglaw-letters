@@ -527,37 +527,39 @@ export function QrStudio({
     ctx.font = `500 23px ${monoFont}`;
     ctx.fillText(displayUrl, 600, 1286);
 
-    // 7. Anchored two-column print footer with centered brass lantern seal (zero middots)
+    // 7. Anchored two-column print footer with centered 4-point brass star (zero middots)
     const ruleY = 1366;
     ctx.strokeStyle = "rgba(212, 164, 65, 0.42)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(104, ruleY);
-    ctx.lineTo(554, ruleY);
-    ctx.moveTo(646, ruleY);
+    ctx.lineTo(568, ruleY);
+    ctx.moveTo(632, ruleY);
     ctx.lineTo(1096, ruleY);
     ctx.stroke();
 
-    let drewSeal = false;
-    try {
-      const sealImg = await loadCanvasImage("/art/tanglaw-email-seal.png");
-      ctx.drawImage(sealImg, 600 - 27, ruleY - 27, 54, 54);
-      drewSeal = true;
-    } catch {
-      drewSeal = false;
-    }
-
-    if (!drewSeal) {
-      ctx.strokeStyle = "#D4A441";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(600, ruleY, 20, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = "#F4D684";
-      ctx.beginPath();
-      ctx.arc(600, ruleY, 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    const starCx = 600;
+    const starCy = ruleY;
+    const starRx = 12;
+    const starRy = 15;
+    const starGrad = ctx.createLinearGradient(
+      starCx,
+      starCy - starRy,
+      starCx,
+      starCy + starRy
+    );
+    starGrad.addColorStop(0, "#FAF0CC");
+    starGrad.addColorStop(0.55, "#E8C15A");
+    starGrad.addColorStop(1, "#B88628");
+    ctx.fillStyle = starGrad;
+    ctx.beginPath();
+    ctx.moveTo(starCx, starCy - starRy);
+    ctx.quadraticCurveTo(starCx, starCy, starCx + starRx, starCy);
+    ctx.quadraticCurveTo(starCx, starCy, starCx, starCy + starRy);
+    ctx.quadraticCurveTo(starCx, starCy, starCx - starRx, starCy);
+    ctx.quadraticCurveTo(starCx, starCy, starCx, starCy - starRy);
+    ctx.closePath();
+    ctx.fill();
 
     let crestDrawn = false;
     try {
@@ -783,6 +785,24 @@ export function QrStudio({
               date.
             </p>
             <p className={styles.posterUrl}>{displayUrl}</p>
+
+            <div className={styles.posterDivider} aria-hidden="true">
+              <span className={styles.posterDividerRule} />
+              <svg
+                width="14"
+                height="16"
+                viewBox="0 0 14 16"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className={styles.posterDividerStar}
+              >
+                <path
+                  d="M7 0.5 Q7 8 13.5 8 Q7 8 7 15.5 Q7 8 0.5 8 Q7 8 7 0.5 Z"
+                  fill="#E8C15A"
+                />
+              </svg>
+              <span className={styles.posterDividerRule} />
+            </div>
 
             <div className={styles.posterFooter}>
               <div className={styles.posterFooterLeft}>

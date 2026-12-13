@@ -30,11 +30,7 @@ import {
   MIN_BODY_LENGTH,
 } from "@/lib/validation";
 import { ConfirmLetterModal } from "./ConfirmLetterModal";
-import {
-  BrassSealEmblem,
-  RomanMeridianArc,
-  TanglawTitlePlate,
-} from "./LanternArtwork";
+import { RomanMeridianArc, TanglawTitlePlate } from "./LanternArtwork";
 import { LanternSuccess } from "./LanternSuccess";
 import styles from "./composer.module.css";
 
@@ -701,7 +697,6 @@ export function LetterComposer({
 
                 {deliverDate ? (
                   <div className={styles.arrivalSummary}>
-                    <BrassSealEmblem size={32} className={styles.arrivalSeal} />
                     <div className={styles.arrivalCopy}>
                       <span className={styles.arrivalDate}>
                         {formatDisplayDate(deliverDate)}

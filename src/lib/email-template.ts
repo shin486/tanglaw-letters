@@ -191,15 +191,15 @@ export function renderTanglawLetterEmail(params: RenderLetterEmailParams): {
                     <td align="center" style="padding:8px 28px 26px 28px;background-color:${C.paper};">
                       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                         <tr>
-                          <td width="42%" valign="middle">
+                          <td width="45%" valign="middle">
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                               <tr><td style="height:1px;background-color:${C.rule};font-size:0;line-height:0;">&nbsp;</td></tr>
                             </table>
                           </td>
-                          <td width="64" align="center" valign="middle" style="padding:0 12px;">
-                            <img src="${assetBase}/art/tanglaw-email-seal.png" alt="&#10022;" width="44" height="44" style="display:block;margin:0 auto;border:0;font-family:${SERIF};font-size:18px;color:${C.brassDeep};text-align:center;" />
+                          <td width="32" align="center" valign="middle" style="padding:0 10px;font-family:${SERIF};font-size:16px;line-height:1;color:${C.brassDeep};">
+                            &#10022;
                           </td>
-                          <td width="42%" valign="middle">
+                          <td width="45%" valign="middle">
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                               <tr><td style="height:1px;background-color:${C.rule};font-size:0;line-height:0;">&nbsp;</td></tr>
                             </table>

@@ -281,17 +281,12 @@
   pointer-events: none;
 }
 
-/* Engraved Brass Seal & Live Time Horizon */
+/* Live Arrival Date & Time Horizon */
 .arrivalSummary {
   border-top: 1px solid var(--folio-rule);
   padding-top: 0.9rem;
   display: flex;
-  align-items: center;
-  gap: 0.78rem;
-}
-
-.arrivalSeal {
-  flex-shrink: 0;
+  flex-direction: column;
 }
 
 .arrivalCopy {
@@ -763,8 +758,8 @@
 .certificateDateRow {
   padding: 0.92rem 0.2rem;
   display: flex;
-  align-items: center;
-  gap: 0.8rem;
+  flex-direction: column;
+  gap: 0.16rem;
 }
 
 .kioskCountdown {
