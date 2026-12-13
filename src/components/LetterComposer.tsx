@@ -625,7 +625,7 @@ export function LetterComposer({
                     name="senderName"
                     type="text"
                     maxLength={80}
-                    placeholder="Present Self, or your name"
+                    placeholder="Your name, or Past Self"
                     className={styles.ruleInput}
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}

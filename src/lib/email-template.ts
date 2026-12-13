@@ -97,7 +97,7 @@ export function renderTanglawLetterEmail(params: RenderLetterEmailParams): {
     : `A lantern from ${eventName} has arrived.`;
 
   const senderLineHtml = safeSender
-    ? `<p style="margin:6px 0 0 0;font-family:${SERIF};font-size:14.5px;font-style:italic;color:${C.inkMuted};">From ${safeSender}</p>`
+    ? `<p style="margin:6px 0 0 0;font-family:${SERIF};font-size:14.5px;font-style:italic;color:${C.inkMuted};">From: ${safeSender}</p>`
     : "";
 
   const socialLinksHtml = SOCIAL_LINKS.map(
@@ -235,7 +235,7 @@ export function renderTanglawLetterEmail(params: RenderLetterEmailParams): {
   </body>
 </html>`;
 
-  const senderLine = params.senderName ? `From ${params.senderName}` : "";
+  const senderLine = params.senderName ? `From: ${params.senderName}` : "";
   const text = [
     `${eventName} — ${tagline}`,
     arrivalLeadText,

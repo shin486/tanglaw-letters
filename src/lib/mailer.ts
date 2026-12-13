@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import nodemailer from "nodemailer";
 
 export type MailProvider = "console" | "gmail" | "resend" | "brevo";
@@ -46,6 +47,7 @@ async function sendViaGmail(
   }
 
   const from = getFromHeader();
+  const entityRefId = input.idempotencyKey || randomUUID();
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: { user, pass },
@@ -57,6 +59,9 @@ async function sendViaGmail(
     subject: input.subject,
     html: input.html,
     text: input.text,
+    headers: {
+      "X-Entity-Ref-ID": entityRefId,
+    },
   });
 
   return {
@@ -74,6 +79,7 @@ async function sendViaResend(
   }
 
   const from = getFromHeader();
+  const entityRefId = input.idempotencyKey || randomUUID();
   const headers: Record<string, string> = {
     Authorization: `Bearer ${apiKey}`,
     "Content-Type": "application/json",
@@ -91,6 +97,9 @@ async function sendViaResend(
       subject: input.subject,
       html: input.html,
       text: input.text,
+      headers: {
+        "X-Entity-Ref-ID": entityRefId,
+      },
     }),
   });
 
@@ -115,6 +124,14 @@ async function sendViaBrevo(
   }
 
   const from = getFromHeader();
+  const entityRefId = input.idempotencyKey || randomUUID();
+  const brevoHeaders: Record<string, string> = {
+    "X-Entity-Ref-ID": entityRefId,
+  };
+  if (input.idempotencyKey) {
+    brevoHeaders["X-Idempotency-Key"] = input.idempotencyKey;
+  }
+
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: {
@@ -128,9 +145,7 @@ async function sendViaBrevo(
       subject: input.subject,
       htmlContent: input.html,
       textContent: input.text,
-      headers: input.idempotencyKey
-        ? { "X-Idempotency-Key": input.idempotencyKey }
-        : undefined,
+      headers: brevoHeaders,
     }),
   });
 
