@@ -5,6 +5,7 @@ import {
   addMonthsToDateString,
   computeDeliverAtUtc,
   formatDisplayDate,
+  formatElapsedTime,
   formatTimeHorizon,
   getConfiguredMaxYears,
   getManilaTodayString,
@@ -93,6 +94,20 @@ test("dates: formatTimeHorizon produces natural human distance labels", () => {
     formatTimeHorizon("2027-02-28", "2027-01-31"),
     "1 month from today"
   );
+});
+
+test("dates: formatElapsedTime produces natural past-tense release labels", () => {
+  assert.equal(formatElapsedTime("2026-12-13", "2026-12-14"), "yesterday");
+  assert.equal(formatElapsedTime("2026-12-06", "2026-12-13"), "7 days ago");
+  assert.equal(formatElapsedTime("2026-06-13", "2026-12-13"), "6 months ago");
+  assert.equal(formatElapsedTime("2026-12-13", "2027-12-13"), "1 year ago");
+  assert.equal(
+    formatElapsedTime("2026-12-13", "2028-01-23"),
+    "1 year and 1 month ago"
+  );
+  assert.equal(formatElapsedTime("2026-12-13", "2031-12-13"), "5 years ago");
+  assert.equal(formatElapsedTime("2026-12-13", "2026-12-13"), "");
+  assert.equal(formatElapsedTime("invalid-date", "2026-12-13"), "");
 });
 
 test("email-guards: Gmail typo suggestions and @dlsl.edu.ph school detection", () => {
@@ -203,12 +218,19 @@ test("email-template: escapes HTML and preserves line breaks safely", () => {
     body: "Hello <script>evil()</script>\n\nSecond paragraph.",
     writtenDateDisplay: "January 23, 2027",
     deliverDateDisplay: "January 23, 2028",
+    elapsedDisplay: "1 year ago",
   });
 
   assert.equal(rendered.html.includes("<script>"), false);
   assert.equal(rendered.html.includes("&lt;script&gt;evil()&lt;/script&gt;"), true);
   assert.equal(rendered.html.includes("Second paragraph."), true);
+  assert.equal(rendered.html.includes("tanglaw-email-banner.png"), true);
+  assert.equal(rendered.html.includes("tanglaw-email-seal.png"), true);
+  assert.equal(rendered.html.includes("1 year ago"), true);
+  assert.equal(rendered.html.includes("Sealed"), true);
+  assert.equal(rendered.html.includes("Delivered"), true);
   assert.equal(rendered.text.includes("Second paragraph."), true);
+  assert.equal(rendered.text.includes("A lantern you released 1 year ago has arrived."), true);
 });
 
 interface FakeLetterRecord {

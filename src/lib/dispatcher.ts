@@ -1,7 +1,11 @@
 import type { Pool } from "pg";
 import { getPgPool } from "@/db";
 import { decryptLetterBody } from "./crypto";
-import { formatDisplayDate, getManilaTodayString } from "./dates";
+import {
+  formatDisplayDate,
+  formatElapsedTime,
+  getManilaTodayString,
+} from "./dates";
 import { renderTanglawLetterEmail } from "./email-template";
 import {
   getMailProvider,
@@ -175,6 +179,7 @@ export async function dispatchDueLetters(options?: {
           ? row.created_at
           : new Date(row.created_at);
       const writtenDateStr = getManilaTodayString(writtenAtDate);
+      const elapsedDisplay = formatElapsedTime(writtenDateStr, deliverDateStr);
 
       const { html, text } = renderTanglawLetterEmail({
         subject: row.subject,
@@ -182,6 +187,7 @@ export async function dispatchDueLetters(options?: {
         body: plaintext,
         writtenDateDisplay: formatDisplayDate(writtenDateStr),
         deliverDateDisplay: formatDisplayDate(deliverDateStr),
+        elapsedDisplay,
       });
 
       const sendResult = await sendFn({

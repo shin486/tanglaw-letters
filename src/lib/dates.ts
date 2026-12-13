@@ -180,3 +180,47 @@ export function formatTimeHorizon(
     months === 1 ? "month" : "months"
   } from today`;
 }
+
+export function formatElapsedTime(
+  writtenDate: string,
+  deliverDate: string = getManilaTodayString()
+): string {
+  const start = parseDateParts(writtenDate);
+  const end = parseDateParts(deliverDate);
+  if (!start || !end) {
+    return "";
+  }
+
+  const startMs = Date.UTC(start.year, start.month - 1, start.day);
+  const endMs = Date.UTC(end.year, end.month - 1, end.day);
+  const totalDays = Math.round((endMs - startMs) / 86_400_000);
+
+  if (totalDays <= 0) {
+    return "";
+  }
+  if (totalDays === 1) {
+    return "yesterday";
+  }
+
+  let totalMonths = (end.year - start.year) * 12 + (end.month - start.month);
+  if (addMonthsToDateString(writtenDate, totalMonths) > deliverDate) {
+    totalMonths -= 1;
+  }
+
+  if (totalMonths <= 0) {
+    return `${totalDays} days ago`;
+  }
+
+  const years = Math.floor(totalMonths / 12);
+  const months = totalMonths % 12;
+
+  if (years > 0 && months === 0) {
+    return `${years} ${years === 1 ? "year" : "years"} ago`;
+  }
+  if (years === 0 && months > 0) {
+    return `${months} ${months === 1 ? "month" : "months"} ago`;
+  }
+  return `${years} ${years === 1 ? "year" : "years"} and ${months} ${
+    months === 1 ? "month" : "months"
+  } ago`;
+}
