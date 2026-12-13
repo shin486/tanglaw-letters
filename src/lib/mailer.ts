@@ -185,7 +185,7 @@ export async function sendOrganizerAlert(
     await sendLetterEmail({
       to: alertEmail,
       subject: `[Tanglaw II Alert] ${subject}`,
-      html: `<p style="font-family:Arial,sans-serif;line-height:1.6;">${message.replaceAll(
+      html: `<p style="font-family:Georgia,'Times New Roman',serif;line-height:1.6;">${message.replaceAll(
         "\n",
         "<br />"
       )}</p>`,

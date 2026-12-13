@@ -490,7 +490,7 @@ export function LetterComposer({
 
         <p className={styles.tagline}>{eventTagline}</p>
         <p className={styles.intro}>
-          Write to your future self or someone dear—sealed in encryption and
+          Write to your future self or someone dear—sealed privately and
           delivered right on time.
         </p>
 
@@ -764,8 +764,8 @@ export function LetterComposer({
               </div>
 
               <div className={styles.field}>
-                <label htmlFor="letter-subject" className="sr-only">
-                  Email Subject (optional)
+                <label htmlFor="letter-subject" className={styles.label}>
+                  Subject <span className={styles.optional}>(optional)</span>
                 </label>
                 <input
                   id="letter-subject"
@@ -859,25 +859,43 @@ export function LetterComposer({
             De La Salle Lipa Local Chapter · KAIROS JPIA
           </p>
         </div>
-        <nav
-          className={styles.footerSocials}
-          aria-label="JPIA DLSL Social Channels"
-        >
-          {SOCIAL_CHANNELS.map((channel) => (
-            <a
-              key={channel.id}
-              href={channel.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.socialLink}
-              aria-label={channel.title}
-              title={channel.title}
-            >
-              <SocialChannelIcon id={channel.id} />
-              <span>{channel.label}</span>
-            </a>
-          ))}
-        </nav>
+        {kioskMode ? (
+          <ul
+            className={styles.footerSocials}
+            aria-label="JPIA DLSL Social Channels"
+          >
+            {SOCIAL_CHANNELS.map((channel) => (
+              <li
+                key={channel.id}
+                className={`${styles.socialLink} ${styles.socialStatic}`}
+                title={channel.title}
+              >
+                <SocialChannelIcon id={channel.id} />
+                <span>{channel.label}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <nav
+            className={styles.footerSocials}
+            aria-label="JPIA DLSL Social Channels"
+          >
+            {SOCIAL_CHANNELS.map((channel) => (
+              <a
+                key={channel.id}
+                href={channel.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.socialLink}
+                aria-label={channel.title}
+                title={channel.title}
+              >
+                <SocialChannelIcon id={channel.id} />
+                <span>{channel.label}</span>
+              </a>
+            ))}
+          </nav>
+        )}
       </footer>
 
       {modalOpen ? (

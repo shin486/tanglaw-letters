@@ -51,6 +51,7 @@
   color: var(--brass-bright);
   letter-spacing: 0.01em;
   line-height: 1.15;
+  text-wrap: balance;
 }
 
 .headerSub {
@@ -103,8 +104,10 @@
   font-family: var(--font-serif), Georgia, serif;
   font-size: 1.65rem;
   font-weight: 600;
+  line-height: 1.25;
   color: var(--ink-folio);
   margin-bottom: 0.45rem;
+  text-wrap: balance;
 }
 
 .loginSub {
@@ -207,6 +210,31 @@
   outline: none;
   background: #fffdf9;
   border-color: #6b3782;
+}
+
+/* Stationery-rule input (matches composer fields) */
+.ruleInput {
+  width: 100%;
+  background: rgba(255, 253, 247, 0.55);
+  color: var(--ink-folio);
+  border: 1px solid transparent;
+  border-bottom: 1.5px solid var(--folio-rule-strong);
+  border-radius: 2px 2px 0 0;
+  padding: 0.62rem 0.65rem;
+  font-size: 0.95rem;
+  min-height: 44px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.ruleInput:hover {
+  background: rgba(255, 253, 247, 0.85);
+}
+
+.ruleInput:focus {
+  outline: none;
+  background: #fffdf8;
+  border-color: rgba(141, 99, 25, 0.35);
+  border-bottom: 2px solid #6b3782;
 }
 
 .primaryBtn {

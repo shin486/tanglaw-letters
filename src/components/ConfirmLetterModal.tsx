@@ -68,8 +68,8 @@ export function ConfirmLetterModal({
           Double-Check Before Sealing
         </h2>
         <p className={styles.modalSub}>
-          Check every letter of your email address and your arrival postmark—there
-          is no automated link check, so this review keeps your lantern on course.
+          Check every character of your email address and delivery date—once
+          sealed, your lantern is locked in for delivery.
         </p>
 
         <div className={styles.summaryBox}>

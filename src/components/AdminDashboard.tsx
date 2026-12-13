@@ -308,7 +308,7 @@ export function AdminDashboard({ eventName }: { eventName: string }) {
               <input
                 id="admin-password"
                 type="password"
-                className={styles.input}
+                className={styles.ruleInput}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required

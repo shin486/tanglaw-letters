@@ -81,13 +81,13 @@ export function LanternIcon({
 }
 
 const MERIDIAN_NUMERALS = [
-  { label: "IX", angleDeg: -60 },
-  { label: "X", angleDeg: -40 },
-  { label: "XI", angleDeg: -20 },
+  { label: "IX", angleDeg: -45 },
+  { label: "X", angleDeg: -30 },
+  { label: "XI", angleDeg: -15 },
   { label: "XII", angleDeg: 0 },
-  { label: "I", angleDeg: 20 },
-  { label: "II", angleDeg: 40 },
-  { label: "III", angleDeg: 60 },
+  { label: "I", angleDeg: 15 },
+  { label: "II", angleDeg: 30 },
+  { label: "III", angleDeg: 45 },
 ] as const;
 
 export function RomanMeridianArc({ className }: { className?: string }) {
@@ -98,9 +98,9 @@ export function RomanMeridianArc({ className }: { className?: string }) {
   const textR = 191;
 
   const ticks = [];
-  for (let deg = -75; deg <= 75; deg += 5) {
+  for (let deg = -60; deg <= 60; deg += 5) {
     const rad = ((deg - 90) * Math.PI) / 180;
-    const isMajor = deg % 20 === 0;
+    const isMajor = deg % 15 === 0;
     const r1 = isMajor ? outerR - 9 : outerR - 4;
     const r2 = outerR;
     ticks.push({

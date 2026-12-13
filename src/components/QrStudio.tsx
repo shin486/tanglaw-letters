@@ -269,27 +269,35 @@ export function QrStudio({
             </div>
 
             <div className={styles.field}>
-              <span className={styles.label}>Target Mode</span>
-              <div className={styles.modeRow}>
+              <span className={styles.label} id="qr-mode-label">
+                Target Mode
+              </span>
+              <div
+                className={styles.modeTabs}
+                role="group"
+                aria-labelledby="qr-mode-label"
+              >
                 <button
                   id="qr-mode-mobile"
                   type="button"
-                  className={`${styles.modeBtn} ${
-                    mode === "mobile" ? styles.modeBtnActive : ""
+                  aria-pressed={mode === "mobile"}
+                  className={`${styles.modeTab} ${
+                    mode === "mobile" ? styles.modeTabActive : ""
                   }`}
                   onClick={() => setMode("mobile")}
                 >
-                  Attendee Phone (/)
+                  Attendee Phone
                 </button>
                 <button
                   id="qr-mode-kiosk"
                   type="button"
-                  className={`${styles.modeBtn} ${
-                    mode === "kiosk" ? styles.modeBtnActive : ""
+                  aria-pressed={mode === "kiosk"}
+                  className={`${styles.modeTab} ${
+                    mode === "kiosk" ? styles.modeTabActive : ""
                   }`}
                   onClick={() => setMode("kiosk")}
                 >
-                  Booth Tablet (/?kiosk=1)
+                  Booth Tablet
                 </button>
               </div>
             </div>

@@ -15,13 +15,39 @@ export function escapeHtml(input: string): string {
     .replaceAll("'", "&#39;");
 }
 
+/* Twilight & Antique Brass folio palette (mirrors src/app/globals.css) */
+const C = {
+  skyZenith: "#12091D",
+  skyMid: "#1D0F2F",
+  paper: "#FAF4E6",
+  rule: "#DFD0B0",
+  ruleStrong: "#C8AD7A",
+  ink: "#23142C",
+  inkMuted: "#644D72",
+  inkSky: "#F6EEDC",
+  inkSkyMuted: "#CBBAD9",
+  brass: "#D4A441",
+  brassBright: "#F4D684",
+  brassDeep: "#8D6319",
+} as const;
+
+/* Email-safe editorial serif stack (no web fonts in most mail clients) */
+const SERIF = "Georgia,'Times New Roman',Times,serif";
+
+const SOCIAL_LINKS = [
+  { label: "Facebook", href: "https://www.facebook.com/JPIADELASALLELIPA" },
+  { label: "Instagram", href: "https://www.instagram.com/kairosjpia/" },
+  { label: "TikTok", href: "https://www.tiktok.com/@kairos.jpia" },
+  { label: "YouTube", href: "https://www.youtube.com/@jpia-dlslofficial8669" },
+] as const;
+
 function formatBodyHtml(plaintext: string): string {
   const escaped = escapeHtml(plaintext.trim());
   return escaped
     .split(/\n{2,}/)
     .map(
       (paragraph) =>
-        `<p style="margin:0 0 16px 0;line-height:1.75;color:#2A1A36;font-size:16px;">${paragraph.replaceAll(
+        `<p style="margin:0 0 18px 0;font-family:${SERIF};font-size:17px;line-height:1.8;color:${C.ink};">${paragraph.replaceAll(
           "\n",
           "<br />"
         )}</p>`
@@ -45,49 +71,57 @@ export function renderTanglawLetterEmail(params: RenderLetterEmailParams): {
   const safeDeliver = escapeHtml(params.deliverDateDisplay);
   const safeSender = params.senderName ? escapeHtml(params.senderName) : null;
 
-  const senderBadgeHtml = safeSender
-    ? `<p style="margin:0 0 18px 0;font-size:13px;color:#6E4B80;letter-spacing:0.04em;text-transform:uppercase;">From: <strong style="color:#2A1A36;">${safeSender}</strong></p>`
+  const senderLineHtml = safeSender
+    ? `<p style="margin:0 0 20px 0;font-family:${SERIF};font-size:15px;font-style:italic;color:${C.inkMuted};">From ${safeSender}</p>`
     : "";
+
+  const socialLinksHtml = SOCIAL_LINKS.map(
+    (link) =>
+      `<a href="${link.href}" target="_blank" rel="noopener noreferrer" style="color:${C.brassBright};text-decoration:underline;">${link.label}</a>`
+  ).join(`<span style="color:${C.brassDeep};">&nbsp;&nbsp;&middot;&nbsp;&nbsp;</span>`);
 
   const html = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>${safeSubject}</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#1E1130;font-family:Georgia,'Times New Roman',serif;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#1E1130;padding:32px 16px;">
+  <body style="margin:0;padding:0;background-color:${C.skyZenith};font-family:${SERIF};">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${C.skyZenith};background-image:linear-gradient(180deg,${C.skyZenith} 0%,${C.skyMid} 100%);">
       <tr>
-        <td align="center">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background-color:#221336;border:1px solid #C8922A;border-radius:16px;overflow:hidden;">
+        <td align="center" style="padding:40px 16px 48px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
             <tr>
-              <td align="center" style="padding:36px 28px 26px 28px;background-color:#26143E;border-bottom:2px solid #E8C15A;">
-                <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#E8C15A;font-family:Arial,Helvetica,sans-serif;margin-bottom:8px;">
-                  JPIA — De La Salle Lipa Local Chapter
-                </div>
-                <h1 style="margin:0;font-size:32px;line-height:1.15;color:#F7DC88;font-weight:700;letter-spacing:0.05em;">
-                  ${safeEventName}
+              <td align="center" style="padding:0 12px 28px 12px;">
+                <h1 style="margin:0;font-family:${SERIF};font-size:34px;line-height:1.1;font-weight:700;letter-spacing:0.08em;color:${C.brassBright};">
+                  ${safeEventName.toUpperCase()}
                 </h1>
-                <p style="margin:8px 0 0 0;font-size:16px;font-style:italic;color:#EAD7A1;">
+                <p style="margin:10px 0 0 0;font-family:${SERIF};font-size:17px;font-style:italic;color:${C.brassBright};">
                   ${safeTagline}
+                </p>
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px auto 0 auto;">
+                  <tr><td style="width:120px;height:1px;background-color:${C.brassDeep};font-size:0;line-height:0;">&nbsp;</td></tr>
+                </table>
+                <p style="margin:20px 0 0 0;font-family:${SERIF};font-size:15px;line-height:1.6;color:${C.inkSkyMuted};">
+                  Written on ${safeWritten}. Delivered on ${safeDeliver}.
                 </p>
               </td>
             </tr>
 
             <tr>
-              <td style="padding:28px 24px 12px 24px;background-color:#221336;">
-                <p style="margin:0 0 16px 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#E6D7F2;text-align:center;">
-                  A lantern letter written on <strong style="color:#F7DC88;">${safeWritten}</strong> has arrived on <strong style="color:#F7DC88;">${safeDeliver}</strong>.
-                </p>
-
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FDF8EC;border:1px solid #E8C15A;border-radius:12px;">
+              <td style="background-color:${C.paper};border:1px solid ${C.brassDeep};border-radius:4px;padding:6px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${C.ruleStrong};border-radius:2px;">
                   <tr>
-                    <td style="padding:28px 26px 24px 26px;">
-                      <h2 style="margin:0 0 12px 0;font-size:20px;line-height:1.35;color:#2A1A36;border-bottom:1px solid #E6D8B8;padding-bottom:12px;">
+                    <td style="padding:34px 32px 18px 32px;">
+                      <h2 style="margin:0 0 6px 0;font-family:${SERIF};font-size:22px;line-height:1.35;font-weight:700;color:${C.ink};">
                         ${safeSubject}
                       </h2>
-                      ${senderBadgeHtml}
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0 22px 0;">
+                        <tr><td style="height:1px;background-color:${C.rule};font-size:0;line-height:0;">&nbsp;</td></tr>
+                      </table>
+                      ${senderLineHtml}
                       ${formatBodyHtml(params.body)}
                     </td>
                   </tr>
@@ -96,13 +130,15 @@ export function renderTanglawLetterEmail(params: RenderLetterEmailParams): {
             </tr>
 
             <tr>
-              <td align="center" style="padding:22px 28px 30px 28px;background-color:#221336;font-family:Arial,Helvetica,sans-serif;">
-                <p style="margin:0 0 8px 0;font-size:12px;color:#D4C1E6;line-height:1.5;">
-                  Delivered by the <strong style="color:#F7DC88;">${safeEventName} Lantern Archive</strong><br />
-                  Junior Philippine Institute of Accountants — De La Salle Lipa Local Chapter (KAIROS JPIA)
+              <td align="center" style="padding:30px 12px 0 12px;">
+                <p style="margin:0 0 6px 0;font-family:${SERIF};font-size:15px;color:${C.brassBright};">
+                  Junior Philippine Institute of Accountants
                 </p>
-                <p style="margin:0;font-size:11px;color:#B8A1CF;line-height:1.6;">
-                  FB: /JPIADELASALLELIPA &nbsp;&bull;&nbsp; IG: @kairosjpia &nbsp;&bull;&nbsp; TikTok: @kairos.jpia &nbsp;&bull;&nbsp; YT: /JPIADLSL-OFFICIAL
+                <p style="margin:0 0 16px 0;font-family:${SERIF};font-size:13px;color:${C.inkSkyMuted};">
+                  De La Salle Lipa Local Chapter &middot; KAIROS JPIA
+                </p>
+                <p style="margin:0;font-family:${SERIF};font-size:13px;line-height:1.8;color:${C.inkSky};">
+                  ${socialLinksHtml}
                 </p>
               </td>
             </tr>
@@ -113,21 +149,20 @@ export function renderTanglawLetterEmail(params: RenderLetterEmailParams): {
   </body>
 </html>`;
 
-  const senderLine = params.senderName ? `From: ${params.senderName}\n` : "";
+  const senderLine = params.senderName ? `From ${params.senderName}` : "";
   const text = [
     `${eventName} — ${tagline}`,
-    `JPIA — De La Salle Lipa Local Chapter (KAIROS JPIA)`,
+    `Written on ${params.writtenDateDisplay}. Delivered on ${params.deliverDateDisplay}.`,
     "------------------------------------------------------------",
-    `Written on: ${params.writtenDateDisplay}`,
-    `Delivered on: ${params.deliverDateDisplay}`,
-    `Subject: ${params.subject}`,
-    senderLine.trimEnd(),
+    params.subject,
+    senderLine,
     "",
     params.body.trim(),
     "",
     "------------------------------------------------------------",
-    `Delivered by the ${eventName} Lantern Archive`,
-    "FB: /JPIADELASALLELIPA | IG: @kairosjpia | TikTok: @kairos.jpia | YT: /JPIADLSL-OFFICIAL",
+    "Junior Philippine Institute of Accountants",
+    "De La Salle Lipa Local Chapter · KAIROS JPIA",
+    ...SOCIAL_LINKS.map((link) => `${link.label}: ${link.href}`),
   ]
     .filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""))
     .join("\n");

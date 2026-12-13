@@ -41,6 +41,7 @@
   color: var(--brass-bright);
   letter-spacing: 0.02em;
   line-height: 1.15;
+  text-wrap: balance;
 }
 
 .subtitle {
@@ -130,36 +131,45 @@
   border-bottom: 2px solid #6b3782;
 }
 
-.modeRow {
-  display: flex;
-  gap: 0.55rem;
-  flex-wrap: wrap;
+/* Target Mode — ruled baseline tabs (matches composer horizon ruler) */
+.modeTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--folio-rule-strong);
 }
 
-.modeBtn {
-  flex: 1 1 160px;
-  background: var(--folio-paper-tint);
-  color: var(--ink-folio);
-  border: 1px solid var(--folio-rule-strong);
-  border-radius: var(--radius-control);
-  padding: 0.62rem 0.85rem;
-  font-size: 0.84rem;
-  font-weight: 600;
+.modeTab {
+  position: relative;
   min-height: 42px;
+  padding: 0.55rem 0.5rem 0.62rem;
+  background: transparent;
+  border: none;
+  border-radius: 2px 2px 0 0;
+  color: var(--ink-folio-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: color 150ms ease, background-color 150ms ease;
 }
 
-.modeBtn:hover {
-  background: var(--folio-paper-deep);
+.modeTab:hover {
+  color: var(--ink-folio);
+  background: rgba(235, 222, 194, 0.32);
 }
 
-.modeBtnActive {
-  background: #23142c;
-  color: var(--brass-bright);
-  border-color: #23142c;
+.modeTabActive {
+  color: var(--ink-folio);
+  background: rgba(235, 222, 194, 0.24);
 }
 
-.modeBtnActive:hover {
-  background: #351d44;
+.modeTabActive::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ink-folio);
+  pointer-events: none;
 }
 
 .actionsCol {
@@ -211,18 +221,19 @@
 
 .darkStageBtn {
   width: 100%;
-  background: #381e4b;
-  color: var(--brass-bright);
+  background: transparent;
+  color: var(--ink-folio);
   border: 1px solid var(--brass-deep);
   border-radius: var(--radius-control);
-  padding: 0.82rem 1.1rem;
-  font-size: 0.9rem;
+  padding: 0.76rem 1.1rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  min-height: 44px;
+  min-height: 42px;
+  transition: background-color 150ms ease;
 }
 
 .darkStageBtn:hover:not(:disabled) {
-  background: #482760;
+  background: rgba(212, 164, 65, 0.12);
 }
 
 .tip {
