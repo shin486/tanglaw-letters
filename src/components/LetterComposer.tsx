@@ -143,6 +143,35 @@ function SocialChannelIcon({ id }: { id: SocialChannelId }) {
   }
 }
 
+const SHORT_MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+function formatPresetTarget(dateStr: string, showMonth: boolean): string {
+  const [yearStr, monthStr] = dateStr.split("-");
+  const monthIndex = Number(monthStr) - 1;
+  if (
+    showMonth &&
+    yearStr &&
+    monthIndex >= 0 &&
+    monthIndex < SHORT_MONTHS.length
+  ) {
+    return `${SHORT_MONTHS[monthIndex]} '${yearStr.slice(2)}`;
+  }
+  return yearStr || dateStr;
+}
+
 interface SavedReceipt {
   id: string;
   recipientEmail: string;
@@ -463,12 +492,53 @@ export function LetterComposer({
     setDeliverDate(dateLimits.oneYear || dateLimits.minDate || "");
   }, [dateLimits.minDate, dateLimits.oneYear]);
 
+  const oneYearSharesYear = Boolean(
+    dateLimits.sixMonths &&
+      dateLimits.oneYear &&
+      dateLimits.sixMonths.slice(0, 4) === dateLimits.oneYear.slice(0, 4)
+  );
+
   const presets = [
-    { label: "1 Year — Tanglaw Anniversary", value: dateLimits.oneYear, wide: true },
-    { label: "6 Months", value: dateLimits.sixMonths },
-    { label: "2 Years", value: dateLimits.twoYears },
-    { label: "5 Years", value: dateLimits.fiveYears },
-    { label: "10 Years", value: dateLimits.tenYears },
+    {
+      shortLabel: "6M",
+      fullLabel: "6 Months",
+      value: dateLimits.sixMonths,
+      target: dateLimits.sixMonths
+        ? formatPresetTarget(dateLimits.sixMonths, true)
+        : "",
+    },
+    {
+      shortLabel: "1Y",
+      fullLabel: "1 Year",
+      value: dateLimits.oneYear,
+      target: dateLimits.oneYear
+        ? formatPresetTarget(dateLimits.oneYear, oneYearSharesYear)
+        : "",
+    },
+    {
+      shortLabel: "2Y",
+      fullLabel: "2 Years",
+      value: dateLimits.twoYears,
+      target: dateLimits.twoYears
+        ? formatPresetTarget(dateLimits.twoYears, false)
+        : "",
+    },
+    {
+      shortLabel: "5Y",
+      fullLabel: "5 Years",
+      value: dateLimits.fiveYears,
+      target: dateLimits.fiveYears
+        ? formatPresetTarget(dateLimits.fiveYears, false)
+        : "",
+    },
+    {
+      shortLabel: "10Y",
+      fullLabel: "10 Years",
+      value: dateLimits.tenYears,
+      target: dateLimits.tenYears
+        ? formatPresetTarget(dateLimits.tenYears, false)
+        : "",
+    },
   ].filter((item, idx, arr) => {
     if (!item.value) return false;
     return arr.findIndex((other) => other.value === item.value) === idx;
@@ -637,29 +707,37 @@ export function LetterComposer({
                 <h2 className={styles.folioSectionHeading}>Arrival Postmark</h2>
 
                 <div
-                  className={styles.presetGrid}
+                  className={styles.horizonRuler}
                   role="group"
-                  aria-label="Quick date presets"
+                  aria-label="Quick delivery horizons"
                 >
-                  {presets.map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      className={`${styles.presetBtn} ${
-                        preset.wide ? styles.presetBtnWide : ""
-                      } ${
-                        deliverDate === preset.value ? styles.presetBtnActive : ""
-                      }`}
-                      onClick={() => {
-                        setDeliverDate(preset.value);
-                        if (fieldErrors.deliverDate) {
-                          setFieldErrors((p) => ({ ...p, deliverDate: "" }));
-                        }
-                      }}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
+                  {presets.map((preset) => {
+                    const isActive = deliverDate === preset.value;
+                    return (
+                      <button
+                        key={preset.shortLabel}
+                        type="button"
+                        aria-pressed={isActive}
+                        aria-label={`${preset.fullLabel} (${formatDisplayDate(preset.value)})`}
+                        className={`${styles.horizonStop} ${
+                          isActive ? styles.horizonStopActive : ""
+                        }`}
+                        onClick={() => {
+                          setDeliverDate(preset.value);
+                          if (fieldErrors.deliverDate) {
+                            setFieldErrors((p) => ({ ...p, deliverDate: "" }));
+                          }
+                        }}
+                      >
+                        <span className={styles.horizonDuration}>
+                          {preset.shortLabel}
+                        </span>
+                        <span className={styles.horizonTarget}>
+                          {preset.target}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 <div className={styles.field}>
