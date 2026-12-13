@@ -211,18 +211,39 @@
   background: #fdf4f4;
 }
 
+/* Flush-left stationery headline input for Subject */
 .subjectRule {
+  width: 100%;
+  background: transparent;
+  color: var(--ink-folio);
+  border: none;
+  border-bottom: 1px solid var(--folio-rule-strong);
+  border-radius: 0;
+  padding: 0.36rem 0 0.62rem;
   font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(0.96rem, 2.4vw, 1.14rem);
+  font-size: clamp(1.04rem, 2.2vw, 1.2rem);
   font-weight: 600;
-  padding: 0.55rem 0.65rem;
+  line-height: 1.35;
+  min-height: 44px;
   text-overflow: ellipsis;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.subjectRule::placeholder {
+  color: #7c6688;
+  font-weight: 500;
+}
+
+.subjectRule:focus {
+  outline: none;
+  border-bottom-color: #6b3782;
+  box-shadow: inset 0 -1px 0 #6b3782;
 }
 
 @media (max-width: 480px) {
   .subjectRule {
-    font-size: 0.86rem;
-    padding: 0.55rem 0.5rem;
+    font-size: 0.92rem;
+    padding: 0.34rem 0 0.56rem;
   }
 }
 
@@ -318,61 +339,94 @@
   justify-content: space-between;
   gap: 0.75rem;
   flex-wrap: wrap;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.85rem;
 }
 
 .promptLinkBtn {
   background: transparent;
-  border: 1px solid var(--folio-rule-strong);
-  border-radius: var(--radius-control);
+  border: none;
+  border-bottom: 1px solid rgba(141, 99, 25, 0.42);
+  border-radius: 0;
+  color: var(--brass-deep);
+  padding: 0.2rem 0 0.14rem;
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-size: 0.94rem;
+  font-weight: 500;
+  line-height: 1.25;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.promptLinkBtn:hover,
+.promptLinkBtn:focus-visible {
   color: var(--ink-folio);
-  padding: 0.34rem 0.72rem;
-  font-size: 0.79rem;
-  font-weight: 600;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  border-bottom-color: var(--ink-folio);
 }
 
-.promptLinkBtn:hover {
-  background: var(--folio-paper-deep);
-  border-color: var(--brass-deep);
-}
-
-/* Full hairline bordered prompt quote (no single-side border-left bar) */
+/* Full hairline bordered prompt slip (no single-side border-left bar) */
 .promptBox {
-  background: var(--folio-paper-tint);
-  border: 1px solid var(--folio-rule-strong);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: rgba(235, 222, 194, 0.3);
+  border: 1px solid var(--folio-rule);
   border-radius: var(--radius-control);
-  padding: 0.72rem 0.92rem;
-  margin: 0.65rem 0 0.85rem;
+  padding: 0.72rem 0.78rem 0.72rem 0.9rem;
+  margin: 0.95rem 0 0.15rem;
+}
+
+.promptQuote {
   font-family: var(--font-serif), Georgia, serif;
   font-style: italic;
   font-size: 0.95rem;
   line-height: 1.55;
   color: var(--ink-folio);
+  margin: 0;
+}
+
+.promptDismissBtn {
+  background: transparent;
+  border: none;
+  color: var(--ink-folio-muted);
+  font-size: 1.15rem;
+  line-height: 1;
+  padding: 0.15rem 0.3rem;
+  min-width: 28px;
+  min-height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--radius-control);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.promptDismissBtn:hover,
+.promptDismissBtn:focus-visible {
+  color: var(--ink-folio);
+  background: rgba(42, 26, 54, 0.06);
 }
 
 .letterField {
   flex: 1;
   display: flex;
   flex-direction: column;
-  margin-top: 1rem;
+  margin-top: 1.1rem;
 }
 
 .textarea {
   width: 100%;
   flex: 1;
-  min-height: 310px;
+  min-height: 300px;
   max-width: 72ch;
-  background: rgba(255, 253, 248, 0.72);
+  background: transparent;
   color: var(--ink-folio);
-  border: 1px solid var(--folio-rule);
-  border-radius: var(--radius-control);
-  padding: 1rem 1.05rem;
+  border: none;
+  border-radius: 0;
+  padding: 0.1rem 0 0.75rem;
   font-family: var(--font-serif), Georgia, serif;
-  font-size: 1.06rem;
-  line-height: 1.8;
-  resize: vertical;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  font-size: 1.08rem;
+  line-height: 1.82;
+  resize: none;
+  overflow-y: hidden;
 }
 
 .textarea::placeholder {
@@ -381,12 +435,16 @@
 
 .textarea:focus {
   outline: none;
-  background: #fffdf9;
-  border-color: #6b3782;
+}
+
+.textarea:focus-visible {
+  outline: 1px solid rgba(107, 55, 130, 0.32);
+  outline-offset: 8px;
+  border-radius: 2px;
 }
 
 .textareaError {
-  border-color: #b53434;
+  border-bottom: 1.5px solid #b53434;
 }
 
 .metaRow {
@@ -395,10 +453,15 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
-  font-size: 0.79rem;
+  font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
   color: var(--ink-folio-muted);
-  margin-top: 0.5rem;
+  margin-top: 0.45rem;
+}
+
+.charLimitWarn {
+  color: var(--status-error-ink);
+  font-weight: 600;
 }
 
 /* Notices (Full 1px border — zero border-left accent strips) */
@@ -472,7 +535,7 @@
 }
 
 .submitBar {
-  margin-top: 1.35rem;
+  margin-top: 0.95rem;
   padding-top: 1.15rem;
   border-top: 1px solid var(--folio-rule);
   display: flex;

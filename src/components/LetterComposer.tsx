@@ -205,6 +205,7 @@ export function LetterComposer({
 
   const turnstileRef = useRef<HTMLDivElement | null>(null);
   const turnstileWidgetId = useRef<string | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const initDates = useCallback(() => {
     const now = new Date();
@@ -237,6 +238,15 @@ export function LetterComposer({
   useEffect(() => {
     initDates();
   }, [initDates]);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "";
+    if (body.length > 0 && el.scrollHeight > el.clientHeight) {
+      el.style.height = `${el.scrollHeight}px`;
+    }
+  }, [body]);
 
   useEffect(() => {
     if (!turnstileSiteKey || receipt) return;
@@ -769,7 +779,7 @@ export function LetterComposer({
                   type="text"
                   maxLength={140}
                   placeholder={DEFAULT_LETTER_SUBJECT}
-                  className={`${styles.ruleInput} ${styles.subjectRule}`}
+                  className={styles.subjectRule}
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                 />
@@ -777,7 +787,17 @@ export function LetterComposer({
 
               {promptIdx !== null ? (
                 <div className={styles.promptBox}>
-                  {REFLECTION_PROMPTS[promptIdx]}
+                  <p className={styles.promptQuote}>
+                    {REFLECTION_PROMPTS[promptIdx]}
+                  </p>
+                  <button
+                    type="button"
+                    className={styles.promptDismissBtn}
+                    aria-label="Hide reflection prompt"
+                    onClick={() => setPromptIdx(null)}
+                  >
+                    &times;
+                  </button>
                 </div>
               ) : null}
 
@@ -786,6 +806,7 @@ export function LetterComposer({
                   Your future letter message
                 </label>
                 <textarea
+                  ref={textareaRef}
                   id="letter-body"
                   name="body"
                   maxLength={MAX_BODY_LENGTH}
@@ -804,10 +825,21 @@ export function LetterComposer({
                 />
                 <div className={styles.metaRow}>
                   <span>
-                    {wordCount} {wordCount === 1 ? "word" : "words"} ·{" "}
-                    {body.length.toLocaleString()} /{" "}
-                    {MAX_BODY_LENGTH.toLocaleString()} chars
+                    {wordCount.toLocaleString()}{" "}
+                    {wordCount === 1 ? "word" : "words"}
                   </span>
+                  {body.length >= Math.floor(MAX_BODY_LENGTH * 0.8) ? (
+                    <span
+                      className={
+                        body.length >= MAX_BODY_LENGTH
+                          ? styles.charLimitWarn
+                          : undefined
+                      }
+                    >
+                      {body.length.toLocaleString()} /{" "}
+                      {MAX_BODY_LENGTH.toLocaleString()} characters
+                    </span>
+                  ) : null}
                 </div>
                 {fieldErrors.body ? (
                   <div className={styles.noticeError}>{fieldErrors.body}</div>
