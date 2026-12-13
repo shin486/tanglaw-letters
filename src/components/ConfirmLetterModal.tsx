@@ -68,9 +68,8 @@ export function ConfirmLetterModal({
           Double-Check Before Sealing
         </h2>
         <p className={styles.modalSub}>
-          Please check every letter of your email address and your delivery date
-          carefully. There is no automated link check — this manual review keeps
-          your lantern on course.
+          Check every letter of your email address and your arrival postmark—there
+          is no automated link check, so this review keeps your lantern on course.
         </p>
 
         <div className={styles.summaryBox}>
@@ -80,7 +79,7 @@ export function ConfirmLetterModal({
           </div>
 
           <div>
-            <div className={styles.summaryItemLabel}>Scheduled Arrival</div>
+            <div className={styles.summaryItemLabel}>Arrival Postmark</div>
             <div className={styles.summaryHighlight}>
               {formatDisplayDate(deliverDate)} · 8:00 AM PHT
             </div>

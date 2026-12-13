@@ -1,38 +1,26 @@
 import type { Metadata } from "next";
-import {
-  Cinzel,
-  Cormorant_Garamond,
-  Lora,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import { Hanken_Grotesk, JetBrains_Mono, Spectral } from "next/font/google";
 import "./globals.css";
 
-const cinzel = Cinzel({
+const spectral = Spectral({
   subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-display",
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
   display: "swap",
 });
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  style: ["italic", "normal"],
-  variable: "--font-script",
-  display: "swap",
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
+const hankenGrotesk = Hanken_Grotesk({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const lora = Lora({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-serif",
+  variable: "--font-mono",
   display: "swap",
 });
 
@@ -50,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${cinzel.variable} ${cormorant.variable} ${plusJakarta.variable} ${lora.variable}`}
+      className={`${spectral.variable} ${hankenGrotesk.variable} ${jetbrainsMono.variable}`}
     >
       <body>{children}</body>
     </html>

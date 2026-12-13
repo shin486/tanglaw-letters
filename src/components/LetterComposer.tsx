@@ -29,6 +29,7 @@ import {
   MIN_BODY_LENGTH,
 } from "@/lib/validation";
 import { ConfirmLetterModal } from "./ConfirmLetterModal";
+import { RomanMeridianArc, TanglawTitlePlate } from "./LanternArtwork";
 import { LanternSuccess } from "./LanternSuccess";
 import styles from "./composer.module.css";
 
@@ -372,8 +373,8 @@ export function LetterComposer({
   }, [dateLimits.minDate, dateLimits.oneYear]);
 
   const presets = [
+    { label: "1 Year — Tanglaw Anniversary", value: dateLimits.oneYear, wide: true },
     { label: "6 Months", value: dateLimits.sixMonths },
-    { label: "1 Year — Tanglaw Anniversary", value: dateLimits.oneYear },
     { label: "2 Years", value: dateLimits.twoYears },
     { label: "5 Years", value: dateLimits.fiveYears },
     { label: "10 Years", value: dateLimits.tenYears },
@@ -384,24 +385,32 @@ export function LetterComposer({
 
   return (
     <div className={styles.shell}>
-      <header className={styles.header}>
-        <p className={styles.orgEyebrow}>
-          Junior Philippine Institute of Accountants · De La Salle Lipa
-        </p>
-        <h1 className={styles.title}>{eventName}</h1>
+      <header className={styles.heroCrown}>
+        <div className={styles.meridianWrap}>
+          <RomanMeridianArc className={styles.meridianSvg} />
+        </div>
+
+        <TanglawTitlePlate
+          eventName={eventName}
+          variant="hero"
+          headingLevel="h1"
+          className={styles.titlePlateWrap}
+        />
+
         <p className={styles.tagline}>{eventTagline}</p>
         <p className={styles.intro}>
-          Write a message to your future self or someone dear, double-check your
-          email, and choose the exact date your lantern arrives.
+          Write to your future self or someone dear—sealed in encryption and
+          delivered right on time.
         </p>
+
         {kioskMode ? (
-          <span className={styles.kioskNote}>
-            Booth Kiosk Mode · Auto-resets after each letter
+          <span className={styles.kioskBadge}>
+            Booth Kiosk · Resets automatically after each letter
           </span>
         ) : null}
       </header>
 
-      <main className={styles.parchmentCard}>
+      <main className={styles.folioSpread}>
         {receipt ? (
           <LanternSuccess
             recipientEmail={receipt.recipientEmail}
@@ -411,14 +420,15 @@ export function LetterComposer({
             onReset={handleReset}
           />
         ) : (
-          <form onSubmit={handleReviewClick} noValidate>
-            <div className={styles.section}>
-              <h2 className={styles.sectionTitle}>1. Who Receives This Letter?</h2>
+          <form onSubmit={handleReviewClick} noValidate className={styles.folioGrid}>
+            {/* Left Dispatch Slip: Correspondence & Arrival Postmark */}
+            <aside className={styles.dispatchColumn} aria-label="Recipient and delivery schedule">
+              <div className={styles.dispatchGroup}>
+                <h2 className={styles.folioSectionHeading}>Correspondence</h2>
 
-              <div className={styles.gridTwo}>
                 <div className={styles.field}>
                   <label htmlFor="recipient-email" className={styles.label}>
-                    Recipient Email
+                    To
                   </label>
                   <input
                     id="recipient-email"
@@ -426,8 +436,8 @@ export function LetterComposer({
                     type="email"
                     autoComplete="email"
                     placeholder="yourname@gmail.com"
-                    className={`${styles.input} ${
-                      fieldErrors.recipientEmail ? styles.inputError : ""
+                    className={`${styles.ruleInput} ${
+                      fieldErrors.recipientEmail ? styles.ruleInputError : ""
                     }`}
                     value={recipientEmail}
                     onChange={(e) => {
@@ -447,7 +457,8 @@ export function LetterComposer({
 
                 <div className={styles.field}>
                   <label htmlFor="confirm-email" className={styles.label}>
-                    Confirm Email <span className={styles.optional}>(type again)</span>
+                    Confirm Email{" "}
+                    <span className={styles.optional}>(type again)</span>
                   </label>
                   <input
                     id="confirm-email"
@@ -455,9 +466,9 @@ export function LetterComposer({
                     type="email"
                     autoComplete="off"
                     placeholder="re-type email to double-check"
-                    className={`${styles.input} ${
+                    className={`${styles.ruleInput} ${
                       fieldErrors.confirmEmail || emailsMismatch
-                        ? styles.inputError
+                        ? styles.ruleInputError
                         : ""
                     }`}
                     value={confirmEmail}
@@ -475,97 +486,200 @@ export function LetterComposer({
                     </div>
                   ) : null}
                 </div>
-              </div>
 
-              {emailSuggestion ? (
-                <div className={styles.noticeTip}>
-                  <span>
-                    Did you mean <strong>{emailSuggestion}</strong>?
-                  </span>
-                  <button
-                    type="button"
-                    className={styles.inlineFixBtn}
-                    onClick={() => handleApplySuggestion(emailSuggestion)}
-                  >
-                    Use {emailSuggestion}
-                  </button>
-                </div>
-              ) : null}
+                {emailSuggestion ? (
+                  <div className={styles.noticeTip}>
+                    <span>
+                      Did you mean <strong>{emailSuggestion}</strong>?
+                    </span>
+                    <button
+                      type="button"
+                      className={styles.inlineFixBtn}
+                      onClick={() => handleApplySuggestion(emailSuggestion)}
+                    >
+                      Use {emailSuggestion}
+                    </button>
+                  </div>
+                ) : null}
 
-              {schoolEmailDetected ? (
-                <div className={styles.noticeWarn}>
-                  <span>
-                    <strong>School email detected:</strong> Tip — use your personal{" "}
-                    <code>@gmail.com</code> instead of <code>@dlsl.edu.ph</code>{" "}
-                    so your letter still reaches you after graduation.
-                  </span>
-                </div>
-              ) : null}
+                {schoolEmailDetected ? (
+                  <div className={styles.noticeWarn}>
+                    <span>
+                      <strong>School email detected:</strong> Use a personal{" "}
+                      <code>@gmail.com</code> instead of <code>@dlsl.edu.ph</code>{" "}
+                      so your letter still reaches you after graduation.
+                    </span>
+                  </div>
+                ) : null}
 
-              {emailsMismatch && !fieldErrors.confirmEmail ? (
-                <div className={styles.noticeError}>
-                  Emails do not match yet. Please check both fields.
-                </div>
-              ) : null}
+                {emailsMismatch && !fieldErrors.confirmEmail ? (
+                  <div className={styles.noticeError}>
+                    Emails do not match yet. Please check both fields.
+                  </div>
+                ) : null}
 
-              {emailsMatch && !emailSuggestion ? (
-                <div className={styles.noticeMatch}>
-                  Email addresses match: <strong>{normalizedRecipient}</strong>
-                </div>
-              ) : null}
+                {emailsMatch && !emailSuggestion ? (
+                  <div className={styles.noticeMatch}>
+                    Confirmed: <strong>{normalizedRecipient}</strong>
+                  </div>
+                ) : null}
 
-              <div className={styles.gridTwo} style={{ marginTop: "0.95rem" }}>
                 <div className={styles.field}>
                   <label htmlFor="sender-name" className={styles.label}>
-                    Your Name / From{" "}
-                    <span className={styles.optional}>(optional)</span>
+                    From <span className={styles.optional}>(optional)</span>
                   </label>
                   <input
                     id="sender-name"
                     name="senderName"
                     type="text"
                     maxLength={80}
-                    placeholder="e.g., Present Self, or your name"
-                    className={styles.input}
+                    placeholder="Present Self, or your name"
+                    className={styles.ruleInput}
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
                   />
                 </div>
+              </div>
+
+              <div className={styles.postmarkSection}>
+                <h2 className={styles.folioSectionHeading}>Arrival Postmark</h2>
+
+                <div
+                  className={styles.presetGrid}
+                  role="group"
+                  aria-label="Quick date presets"
+                >
+                  {presets.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      className={`${styles.presetBtn} ${
+                        preset.wide ? styles.presetBtnWide : ""
+                      } ${
+                        deliverDate === preset.value ? styles.presetBtnActive : ""
+                      }`}
+                      onClick={() => {
+                        setDeliverDate(preset.value);
+                        if (fieldErrors.deliverDate) {
+                          setFieldErrors((p) => ({ ...p, deliverDate: "" }));
+                        }
+                      }}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
 
                 <div className={styles.field}>
-                  <label htmlFor="letter-subject" className={styles.label}>
-                    Email Subject{" "}
-                    <span className={styles.optional}>(optional)</span>
+                  <label htmlFor="deliver-date" className={styles.label}>
+                    Custom Date{" "}
+                    <span className={styles.optional}>
+                      (up to {dateLimits.maxYears}{" "}
+                      {dateLimits.maxYears === 1 ? "year" : "years"} ahead)
+                    </span>
                   </label>
                   <input
-                    id="letter-subject"
-                    name="subject"
-                    type="text"
-                    maxLength={140}
-                    placeholder={DEFAULT_LETTER_SUBJECT}
-                    className={styles.input}
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
+                    id="deliver-date"
+                    name="deliverDate"
+                    type="date"
+                    min={dateLimits.minDate || undefined}
+                    max={dateLimits.maxDate || undefined}
+                    className={`${styles.ruleInput} ${
+                      fieldErrors.deliverDate ? styles.ruleInputError : ""
+                    }`}
+                    value={deliverDate}
+                    onChange={(e) => {
+                      setDeliverDate(e.target.value);
+                      if (fieldErrors.deliverDate) {
+                        setFieldErrors((p) => ({ ...p, deliverDate: "" }));
+                      }
+                    }}
+                    required
                   />
+                  {fieldErrors.deliverDate ? (
+                    <div className={styles.noticeError}>
+                      {fieldErrors.deliverDate}
+                    </div>
+                  ) : null}
                 </div>
-              </div>
-            </div>
 
-            <div className={styles.section}>
-              <div className={styles.labelRow} style={{ marginBottom: "0.75rem" }}>
-                <h2 className={styles.sectionTitle} style={{ marginBottom: 0 }}>
-                  2. Write Your Letter
+                {deliverDate ? (
+                  <div className={styles.postmarkStamp}>
+                    <span className={styles.postmarkKicker}>
+                      Scheduled Arrival · Manila Time
+                    </span>
+                    <span className={styles.postmarkValue}>
+                      ARRIVES · {formatDisplayDate(deliverDate).toUpperCase()} ·
+                      08:00 PHT
+                    </span>
+                  </div>
+                ) : null}
+
+                {requirePasscode ? (
+                  <div className={styles.field}>
+                    <label htmlFor="event-passcode" className={styles.label}>
+                      Event Passcode
+                    </label>
+                    <input
+                      id="event-passcode"
+                      name="passcode"
+                      type="text"
+                      placeholder="Ask a JPIA officer for the code"
+                      className={`${styles.ruleInput} ${
+                        fieldErrors.passcode ? styles.ruleInputError : ""
+                      }`}
+                      value={passcode}
+                      onChange={(e) => {
+                        setPasscode(e.target.value);
+                        if (fieldErrors.passcode) {
+                          setFieldErrors((p) => ({ ...p, passcode: "" }));
+                        }
+                      }}
+                    />
+                    {fieldErrors.passcode ? (
+                      <div className={styles.noticeError}>
+                        {fieldErrors.passcode}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {turnstileSiteKey ? (
+                  <div className={styles.turnstileWrap} ref={turnstileRef} />
+                ) : null}
+              </div>
+            </aside>
+
+            {/* Right Letter Sheet: Subject, Prompt & Message Body */}
+            <div className={styles.sheetColumn}>
+              <div className={styles.sheetTopBar}>
+                <h2 className={styles.folioSectionHeading} style={{ marginBottom: 0 }}>
+                  Your Letter
                 </h2>
                 <button
                   id="reflection-prompt-btn"
                   type="button"
-                  className={styles.promptBtn}
+                  className={styles.promptLinkBtn}
                   onClick={handleCyclePrompt}
                 >
-                  {promptIdx === null
-                    ? "Need a reflection prompt?"
-                    : "Another prompt"}
+                  {promptIdx === null ? "Need a prompt?" : "Another prompt"}
                 </button>
+              </div>
+
+              <div className={styles.field}>
+                <label htmlFor="letter-subject" className="sr-only">
+                  Email Subject (optional)
+                </label>
+                <input
+                  id="letter-subject"
+                  name="subject"
+                  type="text"
+                  maxLength={140}
+                  placeholder={DEFAULT_LETTER_SUBJECT}
+                  className={`${styles.ruleInput} ${styles.subjectRule}`}
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                />
               </div>
 
               {promptIdx !== null ? (
@@ -574,7 +688,7 @@ export function LetterComposer({
                 </div>
               ) : null}
 
-              <div className={styles.field}>
+              <div className={styles.letterField}>
                 <label htmlFor="letter-body" className="sr-only">
                   Your future letter message
                 </label>
@@ -584,7 +698,7 @@ export function LetterComposer({
                   maxLength={MAX_BODY_LENGTH}
                   placeholder="Dear Future Me,&#10;&#10;Right now at Tanglaw II, I am grateful for..."
                   className={`${styles.textarea} ${
-                    fieldErrors.body ? styles.inputError : ""
+                    fieldErrors.body ? styles.textareaError : ""
                   }`}
                   value={body}
                   onChange={(e) => {
@@ -601,109 +715,12 @@ export function LetterComposer({
                     {body.length.toLocaleString()} /{" "}
                     {MAX_BODY_LENGTH.toLocaleString()} chars
                   </span>
-                  <span>Encrypted safely at rest</span>
+                  <span>Encrypted at rest with AES-256-GCM</span>
                 </div>
                 {fieldErrors.body ? (
                   <div className={styles.noticeError}>{fieldErrors.body}</div>
                 ) : null}
               </div>
-            </div>
-
-            <div className={styles.sectionLast}>
-              <h2 className={styles.sectionTitle}>3. Choose Delivery Date</h2>
-
-              <div className={styles.presetRow} role="group" aria-label="Quick date presets">
-                {presets.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    className={`${styles.presetBtn} ${
-                      deliverDate === preset.value ? styles.presetBtnActive : ""
-                    }`}
-                    onClick={() => {
-                      setDeliverDate(preset.value);
-                      if (fieldErrors.deliverDate) {
-                        setFieldErrors((p) => ({ ...p, deliverDate: "" }));
-                      }
-                    }}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="deliver-date" className={styles.label}>
-                  Pick Any Custom Date{" "}
-                  <span className={styles.optional}>
-                    (up to {dateLimits.maxYears}{" "}
-                    {dateLimits.maxYears === 1 ? "year" : "years"} ahead)
-                  </span>
-                </label>
-                <input
-                  id="deliver-date"
-                  name="deliverDate"
-                  type="date"
-                  min={dateLimits.minDate || undefined}
-                  max={dateLimits.maxDate || undefined}
-                  className={`${styles.input} ${
-                    fieldErrors.deliverDate ? styles.inputError : ""
-                  }`}
-                  value={deliverDate}
-                  onChange={(e) => {
-                    setDeliverDate(e.target.value);
-                    if (fieldErrors.deliverDate) {
-                      setFieldErrors((p) => ({ ...p, deliverDate: "" }));
-                    }
-                  }}
-                  required
-                />
-                {deliverDate ? (
-                  <p className={styles.datePreview}>
-                    Arrives on{" "}
-                    <strong>{formatDisplayDate(deliverDate)}</strong> at{" "}
-                    <strong>8:00 AM PHT</strong> (Manila time).
-                  </p>
-                ) : null}
-                {fieldErrors.deliverDate ? (
-                  <div className={styles.noticeError}>
-                    {fieldErrors.deliverDate}
-                  </div>
-                ) : null}
-              </div>
-
-              {requirePasscode ? (
-                <div className={styles.field} style={{ marginTop: "1rem" }}>
-                  <label htmlFor="event-passcode" className={styles.label}>
-                    Event Passcode
-                  </label>
-                  <input
-                    id="event-passcode"
-                    name="passcode"
-                    type="text"
-                    placeholder="Ask a JPIA officer for the event code"
-                    className={`${styles.input} ${
-                      fieldErrors.passcode ? styles.inputError : ""
-                    }`}
-                    value={passcode}
-                    onChange={(e) => {
-                      setPasscode(e.target.value);
-                      if (fieldErrors.passcode) {
-                        setFieldErrors((p) => ({ ...p, passcode: "" }));
-                      }
-                    }}
-                  />
-                  {fieldErrors.passcode ? (
-                    <div className={styles.noticeError}>
-                      {fieldErrors.passcode}
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
-
-              {turnstileSiteKey ? (
-                <div className={styles.turnstileWrap} ref={turnstileRef} />
-              ) : null}
 
               {/* Honeypot field against simple automated bots */}
               <div className={styles.honeypot} aria-hidden="true">
@@ -719,18 +736,18 @@ export function LetterComposer({
                 />
               </div>
 
-              <div className={styles.submitArea}>
+              <div className={styles.submitBar}>
+                <p className={styles.helperCaption}>
+                  You will review the email address and postmark one last time
+                  before sealing.
+                </p>
                 <button
                   id="review-letter-btn"
                   type="submit"
                   className={styles.primaryBtn}
                 >
-                  Review &amp; Confirm Letter
+                  Review &amp; Seal Letter
                 </button>
-                <p className={styles.helperCaption}>
-                  You will review your email address and chosen date one last time
-                  before sealing.
-                </p>
               </div>
             </div>
           </form>
@@ -740,17 +757,17 @@ export function LetterComposer({
       <footer className={styles.footer}>
         <p className={styles.footerBrand}>
           Junior Philippine Institute of Accountants — De La Salle Lipa Local
-          Chapter (KAIROS JPIA)
+          Chapter · KAIROS JPIA
         </p>
         <div className={styles.footerLinks}>
-          <span>FB: /JPIADELASALLELIPA</span>
-          <span>IG: @kairosjpia</span>
-          <span>TikTok: @kairos.jpia</span>
-          <span>YT: /JPIADLSL-OFFICIAL</span>
+          <span>FB /JPIADELASALLELIPA</span>
+          <span>IG @kairosjpia</span>
+          <span>TikTok @kairos.jpia</span>
+          <span>YT /JPIADLSL-OFFICIAL</span>
         </div>
         <nav className={styles.footerNav} aria-label="Event Organizer Tools">
           <Link href="/qr" className={styles.footerNavLink}>
-            Event QR Code Studio
+            Event QR Studio
           </Link>
           <Link href="/admin" className={styles.footerNavLink}>
             Organizer Admin

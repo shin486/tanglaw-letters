@@ -1,41 +1,51 @@
 :root {
-  /* Tanglaw II Twilight & Lantern Palette (easy to tune later) */
-  --bg-twilight-deep: #1b1029;
-  --bg-twilight-mid: #2a1740;
-  --bg-twilight-soft: #3a2054;
-  --surface-glass: rgba(34, 19, 54, 0.78);
-  --surface-parchment: #fdf8ec;
-  --surface-parchment-tint: #f6ecd4;
-  --border-parchment: #e4cfa3;
-  --border-gold: rgba(232, 193, 90, 0.45);
-  --border-gold-strong: #d4a63a;
+  /* Horizon Arch & Open Folio — Twilight & Antique Brass Palette */
+  --sky-zenith: #12091d;
+  --sky-mid: #1d0f2f;
+  --sky-horizon: #311a3b;
+  --sky-amber-mist: rgba(218, 160, 74, 0.14);
 
-  /* Typography & Ink */
-  --ink-parchment: #281833;
-  --ink-parchment-muted: #614b70;
-  --ink-twilight: #f8f1e1;
-  --ink-twilight-muted: #d6c5e6;
-  --gold-bright: #f7dc88;
-  --gold-primary: #e8c15a;
-  --gold-deep: #b88420;
+  --folio-paper: #faf4e6;
+  --folio-paper-deep: #f2e7cf;
+  --folio-paper-tint: #f5ecda;
+  --folio-rule: #dfd0b0;
+  --folio-rule-strong: #c8ad7a;
 
-  /* Status & Feedback */
-  --status-success-bg: #eef7f0;
-  --status-success-ink: #1e5b37;
-  --status-warn-bg: #fff5d9;
-  --status-warn-border: #d9a436;
-  --status-warn-ink: #6a4808;
-  --status-error-bg: #fdecec;
-  --status-error-border: #d97373;
-  --status-error-ink: #8a1f1f;
+  --brass-bright: #f4d684;
+  --brass-primary: #d4a441;
+  --brass-deep: #8d6319;
+  --brass-hairline: rgba(212, 164, 65, 0.42);
 
-  /* Radii & Shadows */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --shadow-card: 0 24px 64px rgba(10, 4, 18, 0.45), 0 2px 12px rgba(0, 0, 0, 0.25);
-  --shadow-btn: 0 8px 22px rgba(232, 193, 90, 0.28);
-  --focus-ring: 0 0 0 3px rgba(232, 193, 90, 0.45);
+  /* Tinted plum/sepia inks (zero neutral gray on colored surfaces) */
+  --ink-folio: #23142c;
+  --ink-folio-muted: #644d72;
+  --ink-sky: #f6eedc;
+  --ink-sky-muted: #cbbad9;
+
+  /* Status & Feedback (>= 4.5:1 contrast) */
+  --status-success-bg: #ecf5ee;
+  --status-success-border: #87bc98;
+  --status-success-ink: #1a5030;
+  --status-warn-bg: #fcf2d8;
+  --status-warn-border: #cda040;
+  --status-warn-ink: #5d3e09;
+  --status-error-bg: #fbeaea;
+  --status-error-border: #cf6b6b;
+  --status-error-ink: #7d1b1b;
+  --status-tip-bg: #f1e9fb;
+  --status-tip-border: #aa8ad6;
+  --status-tip-ink: #381d5c;
+
+  /* Architectural Geometry & Shadows */
+  --radius-folio: 4px;
+  --radius-control: 3px;
+  --shadow-folio: 0 28px 68px rgba(8, 3, 15, 0.56), 0 6px 18px rgba(10, 4, 18, 0.34);
+  --shadow-modal: 0 32px 80px rgba(6, 2, 12, 0.68), 0 8px 24px rgba(10, 4, 18, 0.45);
+  --shadow-brass: 0 8px 22px rgba(141, 99, 25, 0.32);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Subtle cotton-rag paper tooth texture (< 1 KB inline SVG) */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
 }
 
 *,
@@ -48,20 +58,23 @@
 
 html {
   min-height: 100%;
+  background-color: var(--sky-horizon);
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 164, 65, 0.45) #170c24;
 }
 
 body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  color: var(--ink-twilight);
-  background:
-    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(232, 193, 90, 0.16), transparent 65%),
-    radial-gradient(circle at 18% 28%, rgba(138, 62, 120, 0.28), transparent 48%),
-    radial-gradient(circle at 82% 20%, rgba(114, 52, 128, 0.24), transparent 46%),
-    linear-gradient(175deg, var(--bg-twilight-deep) 0%, var(--bg-twilight-mid) 52%, #180e24 100%);
-  background-attachment: fixed;
+  color: var(--ink-sky);
+  background-color: var(--sky-horizon);
+  background-image:
+    radial-gradient(ellipse 88% 48% at 50% 18%, var(--sky-amber-mist), transparent 68%),
+    radial-gradient(circle at 18% 24%, rgba(92, 42, 108, 0.24), transparent 52%),
+    radial-gradient(circle at 84% 20%, rgba(108, 52, 114, 0.2), transparent 50%),
+    linear-gradient(180deg, var(--sky-zenith) 0%, var(--sky-mid) 46%, var(--sky-horizon) 100%);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -69,9 +82,34 @@ body {
   overflow-x: hidden;
 }
 
+::selection {
+  background: #e7c062;
+  color: #190d24;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #170c24;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 164, 65, 0.42);
+  border-radius: 999px;
+  border: 2px solid #170c24;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(244, 214, 132, 0.65);
+}
+
 a {
   color: inherit;
   text-decoration: none;
+  text-underline-offset: 4px;
 }
 
 button,
@@ -81,13 +119,18 @@ select {
   font: inherit;
 }
 
+input,
+textarea {
+  caret-color: #6b3782;
+}
+
 button {
   cursor: pointer;
 }
 
 :focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline: 2px solid var(--brass-primary);
+  outline-offset: 2px;
 }
 
 .sr-only {
@@ -102,16 +145,164 @@ button {
   border: 0;
 }
 
+/* Celestial twilight sky backdrop (GPU-composited transforms & opacity only) */
+.twilight-sky {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.twilight-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #f9ebc4;
+  opacity: 0.34;
+}
+
+.twilight-star-twinkle {
+  animation: starTwinkle 7s ease-in-out infinite;
+}
+
+.twilight-star-twinkle-slow {
+  animation: starTwinkle 11s ease-in-out infinite 3.5s;
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+.shooting-star {
+  position: absolute;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(244, 214, 132, 0) 0%, rgba(255, 246, 214, 0.92) 85%, #fff9e8 100%);
+  opacity: 0;
+  transform-origin: left center;
+}
+
+.shooting-star-a {
+  top: 11%;
+  left: 14%;
+  width: 118px;
+  animation: fallingStarA 17s var(--ease-out-expo) infinite 2.5s;
+}
+
+.shooting-star-b {
+  top: 7%;
+  left: 56%;
+  width: 96px;
+  animation: fallingStarB 23s var(--ease-out-expo) infinite 11s;
+}
+
+@keyframes fallingStarA {
+  0%,
+  8% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(20deg) scaleX(0.45);
+  }
+  10.5% {
+    opacity: 0.85;
+  }
+  15.5% {
+    opacity: 0;
+    transform: translate3d(280px, 102px, 0) rotate(20deg) scaleX(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(280px, 102px, 0) rotate(20deg) scaleX(1.05);
+  }
+}
+
+@keyframes fallingStarB {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(17deg) scaleX(0.4);
+  }
+  8% {
+    opacity: 0.72;
+  }
+  12.5% {
+    opacity: 0;
+    transform: translate3d(240px, 74px, 0) rotate(17deg) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(240px, 74px, 0) rotate(17deg) scaleX(1);
+  }
+}
+
+.sky-lantern-drift {
+  position: absolute;
+  will-change: transform;
+}
+
+.sky-lantern-drift-a {
+  animation: driftSoftA 14s ease-in-out infinite;
+}
+
+.sky-lantern-drift-b {
+  animation: driftSoftB 18s ease-in-out infinite 2s;
+}
+
+.sky-lantern-drift-c {
+  animation: driftSoftA 20s ease-in-out infinite 5s;
+}
+
+@keyframes driftSoftA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(4px, -12px, 0) rotate(1.5deg);
+  }
+}
+
+@keyframes driftSoftB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(2deg);
+  }
+  50% {
+    transform: translate3d(-5px, -10px, 0) rotate(-1.5deg);
+  }
+}
+
+@media (max-width: 780px) {
+  .sky-lantern-side-hide {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
+  .twilight-star-twinkle,
+  .twilight-star-twinkle-slow,
+  .sky-lantern-drift-a,
+  .sky-lantern-drift-b,
+  .sky-lantern-drift-c {
+    animation: none !important;
+  }
+
+  .shooting-star {
+    display: none !important;
+  }
+
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

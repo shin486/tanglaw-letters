@@ -38,8 +38,13 @@ export function LanternSuccess({
 
   return (
     <div className={styles.successWrap}>
-      <div className={styles.lanternFloat}>
-        <LanternIcon size={64} />
+      <div className={styles.lanternStage} aria-hidden="true">
+        <span className={`${styles.emberDot} ${styles.emberA}`} />
+        <span className={`${styles.emberDot} ${styles.emberB}`} />
+        <span className={`${styles.emberDot} ${styles.emberC}`} />
+        <div className={styles.lanternAscend}>
+          <LanternIcon size={64} />
+        </div>
       </div>
 
       <h2 className={styles.successTitle}>Your Lantern Is Aligned in Time</h2>
@@ -54,7 +59,7 @@ export function LanternSuccess({
           <div className={styles.summaryHighlight}>{recipientEmail}</div>
         </div>
         <div>
-          <div className={styles.summaryItemLabel}>Scheduled Delivery</div>
+          <div className={styles.summaryItemLabel}>Arrival Postmark</div>
           <div className={styles.summaryHighlight}>
             {deliverDateDisplay} · {deliverTimeDisplay}
           </div>
@@ -65,7 +70,6 @@ export function LanternSuccess({
         id="write-another-btn"
         type="button"
         className={styles.primaryBtn}
-        style={{ maxWidth: "340px", margin: "0 auto" }}
         onClick={onReset}
       >
         Write Another Letter

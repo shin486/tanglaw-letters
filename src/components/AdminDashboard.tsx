@@ -261,7 +261,7 @@ export function AdminDashboard({ eventName }: { eventName: string }) {
             &larr; Letter Composer
           </Link>
           <Link href="/qr" className={styles.navLink}>
-            QR Code Studio
+            QR Studio
           </Link>
         </div>
         {authenticated ? (
@@ -282,37 +282,10 @@ export function AdminDashboard({ eventName }: { eventName: string }) {
         </div>
       ) : !authenticated ? (
         <main className={styles.loginCard}>
-          <p
-            style={{
-              fontSize: "0.72rem",
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
-              color: "#76508c",
-              fontWeight: 700,
-              marginBottom: "0.35rem",
-            }}
-          >
-            JPIA DLSL · {eventName}
-          </p>
-          <h1
-            style={{
-              fontFamily: "var(--font-display), Georgia, serif",
-              fontSize: "1.6rem",
-              color: "#2e1646",
-              marginBottom: "0.45rem",
-            }}
-          >
-            Organizer Admin
-          </h1>
-          <p
-            style={{
-              fontSize: "0.88rem",
-              color: "#614b70",
-              marginBottom: "1.2rem",
-            }}
-          >
-            Monitor scheduled letters and delivery status. Letter contents stay
-            encrypted and private.
+          <h1 className={styles.loginTitle}>{eventName} Organizer Admin</h1>
+          <p className={styles.loginSub}>
+            Monitor scheduled letters and delivery status for JPIA DLSL. Letter
+            contents stay encrypted and private.
           </p>
 
           {!configured ? (
@@ -345,7 +318,7 @@ export function AdminDashboard({ eventName }: { eventName: string }) {
             <button
               id="admin-login-btn"
               type="submit"
-              className={styles.primaryBtn}
+              className={styles.darkBtn}
               style={{ width: "100%" }}
               disabled={loggingIn || !configured}
             >
@@ -357,8 +330,10 @@ export function AdminDashboard({ eventName }: { eventName: string }) {
         <main>
           <header className={styles.header}>
             <div>
-              <p className={styles.eyebrow}>JPIA DLSL · {eventName}</p>
-              <h1 className={styles.title}>Organizer Archive Overview</h1>
+              <h1 className={styles.title}>{eventName} Archive Overview</h1>
+              <p className={styles.headerSub}>
+                JPIA DLSL · Metadata and dispatch controls only
+              </p>
             </div>
             <div className={styles.headerActions}>
               <button
@@ -434,7 +409,7 @@ export function AdminDashboard({ eventName }: { eventName: string }) {
               <section className={styles.card}>
                 <h2 className={styles.cardTitle}>Schedule Breakdown by Date</h2>
                 {data.byDate.length === 0 ? (
-                  <p style={{ fontSize: "0.88rem", color: "#614b70" }}>
+                  <p style={{ fontSize: "0.88rem", color: "#644d72" }}>
                     No letters have been scheduled yet.
                   </p>
                 ) : (
@@ -454,7 +429,7 @@ export function AdminDashboard({ eventName }: { eventName: string }) {
                           <tr key={row.deliver_date}>
                             <td>
                               <strong>{formatDisplayDate(row.deliver_date)}</strong>{" "}
-                              <span style={{ color: "#765d86", fontSize: "0.78rem" }}>
+                              <span style={{ color: "#644d72", fontSize: "0.78rem" }}>
                                 ({row.deliver_date})
                               </span>
                             </td>
@@ -497,7 +472,7 @@ export function AdminDashboard({ eventName }: { eventName: string }) {
                 </div>
 
                 {filteredLetters.length === 0 ? (
-                  <p style={{ fontSize: "0.88rem", color: "#614b70" }}>
+                  <p style={{ fontSize: "0.88rem", color: "#644d72" }}>
                     No matching letters found.
                   </p>
                 ) : (
@@ -529,8 +504,12 @@ export function AdminDashboard({ eventName }: { eventName: string }) {
                                   />
                                   <button
                                     type="button"
-                                    className={styles.primaryBtn}
-                                    style={{ padding: "0.4rem 0.7rem", fontSize: "0.78rem" }}
+                                    className={styles.darkBtn}
+                                    style={{
+                                      padding: "0.4rem 0.7rem",
+                                      fontSize: "0.78rem",
+                                      minHeight: "34px",
+                                    }}
                                     disabled={savingEdit}
                                     onClick={() =>
                                       handleSaveEmailEdit(
@@ -562,7 +541,7 @@ export function AdminDashboard({ eventName }: { eventName: string }) {
                             <td>
                               <div>{letter.subject}</div>
                               {letter.sender_name ? (
-                                <div style={{ fontSize: "0.76rem", color: "#614b70" }}>
+                                <div style={{ fontSize: "0.76rem", color: "#644d72" }}>
                                   From: {letter.sender_name}
                                 </div>
                               ) : null}
@@ -585,7 +564,7 @@ export function AdminDashboard({ eventName }: { eventName: string }) {
                                   Fix Email
                                 </button>
                               ) : (
-                                <span style={{ fontSize: "0.76rem", color: "#765d86" }}>
+                                <span style={{ fontSize: "0.76rem", color: "#644d72" }}>
                                   —
                                 </span>
                               )}
