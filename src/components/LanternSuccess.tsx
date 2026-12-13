@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { BrassSealEmblem, LanternIcon } from "./LanternArtwork";
+import Image from "next/image";
+import { formatTimeHorizon } from "@/lib/dates";
+import { BrassSealEmblem } from "./LanternArtwork";
 import styles from "./composer.module.css";
 
 interface LanternSuccessProps {
   recipientEmail: string;
+  deliverDate?: string;
   deliverDateDisplay: string;
   deliverTimeDisplay: string;
   kioskMode: boolean;
@@ -14,6 +17,7 @@ interface LanternSuccessProps {
 
 export function LanternSuccess({
   recipientEmail,
+  deliverDate,
   deliverDateDisplay,
   deliverTimeDisplay,
   kioskMode,
@@ -36,34 +40,43 @@ export function LanternSuccess({
     }
   }, [kioskMode, secondsLeft, onReset]);
 
+  const horizon = deliverDate ? formatTimeHorizon(deliverDate) : "";
+
   return (
     <div className={styles.successWrap}>
-      <div className={styles.lanternStage} aria-hidden="true">
-        <span className={`${styles.emberDot} ${styles.emberA}`} />
-        <span className={`${styles.emberDot} ${styles.emberB}`} />
-        <span className={`${styles.emberDot} ${styles.emberC}`} />
-        <div className={styles.lanternAscend}>
-          <LanternIcon size={64} />
+      <div className={styles.lanternArchFrame} aria-hidden="true">
+        <div className={styles.lanternArchInner}>
+          <Image
+            src="/art/tanglaw-lantern-arch.png"
+            alt=""
+            width={540}
+            height={720}
+            priority
+            className={styles.lanternPlateImg}
+          />
         </div>
       </div>
 
       <h2 className={styles.successTitle}>Your Lantern Is Aligned in Time</h2>
       <p className={styles.successText}>
-        Your letter has been sealed and encrypted. It will rest safely in the
-        Tanglaw II archive until your chosen morning arrives.
+        Your letter is sealed and resting safely in the Tanglaw II archive until
+        your chosen morning arrives.
       </p>
 
-      <div className={styles.successMetaCard}>
-        <div className={styles.successMetaRow}>
-          <div className={styles.summaryItemLabel}>Recipient</div>
-          <div className={styles.summaryHighlight}>{recipientEmail}</div>
+      <div className={styles.certificateLedger}>
+        <div className={styles.certificateRow}>
+          <span className={styles.summaryItemLabel}>Recipient</span>
+          <span className={styles.summaryHighlight}>{recipientEmail}</span>
         </div>
-        <div className={styles.successDateRow}>
+        <div className={styles.certificateDateRow}>
           <BrassSealEmblem size={32} className={styles.arrivalSeal} />
           <div className={styles.arrivalCopy}>
-            <div className={styles.summaryItemLabel}>Scheduled Arrival</div>
+            <span className={styles.summaryItemLabel}>Scheduled Arrival</span>
             <span className={styles.arrivalDate}>{deliverDateDisplay}</span>
-            <span className={styles.arrivalMeta}>{deliverTimeDisplay}</span>
+            <span className={styles.arrivalMeta}>
+              {deliverTimeDisplay}
+              {horizon ? ` · ${horizon}` : ""}
+            </span>
           </div>
         </div>
       </div>

@@ -427,6 +427,7 @@ export function LetterComposer({
         {receipt ? (
           <LanternSuccess
             recipientEmail={receipt.recipientEmail}
+            deliverDate={receipt.deliverDate}
             deliverDateDisplay={receipt.deliverDateDisplay}
             deliverTimeDisplay={receipt.deliverTimeDisplay}
             kioskMode={kioskMode}
