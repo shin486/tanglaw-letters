@@ -3,13 +3,133 @@
 import React, { startTransition, useEffect, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
-import { RomanMeridianArc, TanglawTitlePlate } from "./LanternArtwork";
+import {
+  LanternIcon,
+  RomanMeridianArc,
+  TanglawTitlePlate,
+} from "./LanternArtwork";
 import styles from "./qr.module.css";
 
 interface QrStudioProps {
   defaultBaseUrl: string;
   eventName: string;
   eventTagline: string;
+}
+
+function formatDisplayUrl(rawUrl: string): string {
+  const withoutScheme = rawUrl.trim().replace(/^https?:\/\//i, "");
+  return withoutScheme.endsWith("/") && !withoutScheme.includes("?")
+    ? withoutScheme.slice(0, -1)
+    : withoutScheme;
+}
+
+function loadCanvasImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Failed to load image: ${src}`));
+    img.src = src;
+  });
+}
+
+function drawCanvasLantern(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  width: number,
+  alpha: number
+) {
+  const height = width * 1.25;
+  const x = cx - width / 2;
+  const y = cy - height / 2;
+  const s = width / 64;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // Soft warm amber halo behind the sky lantern
+  const halo = ctx.createRadialGradient(
+    cx,
+    cy,
+    width * 0.1,
+    cx,
+    cy,
+    width * 1.9
+  );
+  halo.addColorStop(0, "rgba(244, 214, 132, 0.28)");
+  halo.addColorStop(0.55, "rgba(218, 160, 74, 0.08)");
+  halo.addColorStop(1, "rgba(18, 9, 29, 0)");
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(cx, cy, width * 1.9, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+
+  // Paper canopy
+  const grad = ctx.createRadialGradient(32, 44, 2, 32, 42, 36);
+  grad.addColorStop(0, "#FFF7DC");
+  grad.addColorStop(0.52, "#F1C35A");
+  grad.addColorStop(1, "#B87A1B");
+
+  ctx.beginPath();
+  ctx.moveTo(15, 19);
+  ctx.bezierCurveTo(15, 10.5, 22.5, 6.5, 32, 6.5);
+  ctx.bezierCurveTo(41.5, 6.5, 49, 10.5, 49, 19);
+  ctx.lineTo(43.5, 55.5);
+  ctx.bezierCurveTo(42.5, 59.5, 38, 61.5, 32, 61.5);
+  ctx.bezierCurveTo(26, 61.5, 21.5, 59.5, 20.5, 55.5);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.strokeStyle = "#FBE39E";
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  // Delicate bamboo ribs
+  ctx.strokeStyle = "rgba(139, 86, 16, 0.42)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(23.5, 8.5);
+  ctx.bezierCurveTo(21.5, 24, 22.5, 44, 25.5, 59.5);
+  ctx.moveTo(40.5, 8.5);
+  ctx.bezierCurveTo(42.5, 24, 41.5, 44, 38.5, 59.5);
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(139, 86, 16, 0.28)";
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(16.5, 28);
+  ctx.lineTo(47.5, 28);
+  ctx.stroke();
+
+  // Inner light core
+  const core = ctx.createRadialGradient(32, 40, 1, 32, 40, 10);
+  core.addColorStop(0, "rgba(255, 253, 245, 0.95)");
+  core.addColorStop(1, "rgba(245, 201, 99, 0)");
+  ctx.fillStyle = core;
+  ctx.beginPath();
+  ctx.arc(32, 40, 10, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Base rim & steady flame
+  ctx.fillStyle = "#5D320F";
+  ctx.strokeStyle = "#E4B854";
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.ellipse(32, 59, 10.5, 2.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#FCE59B";
+  ctx.beginPath();
+  ctx.moveTo(32, 63.5);
+  ctx.bezierCurveTo(30.2, 67.2, 30.2, 71.2, 32, 73.4);
+  ctx.bezierCurveTo(33.8, 71.2, 33.8, 67.2, 32, 63.5);
+  ctx.fill();
+
+  ctx.restore();
 }
 
 export function QrStudio({
@@ -37,6 +157,7 @@ export function QrStudio({
   const normalizedBase = baseUrl.trim().replace(/\/+$/, "");
   const targetUrl =
     mode === "kiosk" ? `${normalizedBase}/?kiosk=1` : `${normalizedBase}/`;
+  const displayUrl = formatDisplayUrl(targetUrl);
 
   useEffect(() => {
     if (!normalizedBase) return;
@@ -113,59 +234,224 @@ export function QrStudio({
 
   const handleDownloadPoster = async () => {
     if (!pngDataUrl) return;
+    if (document.fonts?.ready) {
+      await document.fonts.ready;
+    }
+
+    const rootStyle = getComputedStyle(document.documentElement);
+    const serifFont =
+      rootStyle.getPropertyValue("--font-serif").trim() || "Georgia, serif";
+    const sansFont =
+      rootStyle.getPropertyValue("--font-sans").trim() || "system-ui, sans-serif";
+    const monoFont =
+      rootStyle.getPropertyValue("--font-mono").trim() ||
+      "ui-monospace, monospace";
+
     const canvas = document.createElement("canvas");
     canvas.width = 1200;
     canvas.height = 1600;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Twilight gradient background matching Horizon Arch palette
-    const grad = ctx.createLinearGradient(0, 0, 0, 1600);
-    grad.addColorStop(0, "#12091D");
-    grad.addColorStop(0.5, "#1D0F2F");
-    grad.addColorStop(1, "#311A3B");
-    ctx.fillStyle = grad;
+    // 1. Twilight sky background & subtle atmospheric warmth
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 1600);
+    skyGrad.addColorStop(0, "#12091D");
+    skyGrad.addColorStop(0.52, "#1D0F2F");
+    skyGrad.addColorStop(1, "#2D173A");
+    ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, 1200, 1600);
 
-    // Double hairline antique-brass border frame
-    ctx.strokeStyle = "#8D6319";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(44, 44, 1112, 1512);
-    ctx.strokeStyle = "rgba(212, 164, 65, 0.48)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(62, 62, 1076, 1476);
+    const crownGlow = ctx.createRadialGradient(600, 260, 20, 600, 260, 520);
+    crownGlow.addColorStop(0, "rgba(218, 160, 74, 0.2)");
+    crownGlow.addColorStop(0.5, "rgba(78, 38, 107, 0.22)");
+    crownGlow.addColorStop(1, "rgba(18, 9, 29, 0)");
+    ctx.fillStyle = crownGlow;
+    ctx.fillRect(0, 0, 1200, 900);
 
-    // Subtle Roman meridian arch behind the title
+    const qrHalo = ctx.createRadialGradient(600, 770, 40, 600, 770, 520);
+    qrHalo.addColorStop(0, "rgba(218, 160, 74, 0.11)");
+    qrHalo.addColorStop(1, "rgba(29, 15, 47, 0)");
+    ctx.fillStyle = qrHalo;
+    ctx.fillRect(0, 320, 1200, 980);
+
+    // Sparse pinprick stars in upper twilight sky
+    const stars = [
+      { x: 118, y: 116, r: 2.0, a: 0.56 },
+      { x: 222, y: 92, r: 1.4, a: 0.42 },
+      { x: 356, y: 110, r: 1.8, a: 0.5 },
+      { x: 856, y: 108, r: 1.8, a: 0.5 },
+      { x: 984, y: 94, r: 1.5, a: 0.44 },
+      { x: 1084, y: 128, r: 2.1, a: 0.58 },
+      { x: 132, y: 360, r: 1.5, a: 0.36 },
+      { x: 1068, y: 416, r: 1.7, a: 0.4 },
+    ];
+    for (const s of stars) {
+      ctx.fillStyle = `rgba(255, 242, 198, ${s.a})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Flanking glowing sky lanterns
+    drawCanvasLantern(ctx, 232, 138, 30, 0.36);
+    drawCanvasLantern(ctx, 156, 224, 66, 0.88);
+    drawCanvasLantern(ctx, 1044, 286, 78, 0.92);
+
+    // 2. Architectural double border + crisp corner miters
+    ctx.strokeStyle = "#8D6319";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(44, 44, 1112, 1512);
+
+    ctx.strokeStyle = "rgba(212, 164, 65, 0.45)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(60, 60, 1080, 1480);
+
+    ctx.strokeStyle = "#D4A441";
+    ctx.lineWidth = 1.5;
+    const cornerSize = 16;
+    ctx.strokeRect(44, 44, cornerSize, cornerSize);
+    ctx.strokeRect(1140, 44, cornerSize, cornerSize);
+    ctx.strokeRect(44, 1540, cornerSize, cornerSize);
+    ctx.strokeRect(1140, 1540, cornerSize, cornerSize);
+
+    // 3. Full Roman-numeral meridian arc behind the title
+    const meridianCx = 600;
+    const meridianCy = 350;
+    const outerR = 248;
+    const innerR = 218;
+    const dashedR = 192;
+    const textR = 233;
+
     ctx.save();
-    ctx.strokeStyle = "rgba(212, 164, 65, 0.25)";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(212, 164, 65, 0.34)";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(600, 320, 230, Math.PI, 2 * Math.PI);
+    ctx.arc(
+      meridianCx,
+      meridianCy,
+      outerR,
+      ((-68 - 90) * Math.PI) / 180,
+      ((68 - 90) * Math.PI) / 180
+    );
     ctx.stroke();
+
+    ctx.strokeStyle = "rgba(212, 164, 65, 0.2)";
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.arc(600, 320, 196, Math.PI, 2 * Math.PI);
+    ctx.arc(
+      meridianCx,
+      meridianCy,
+      innerR,
+      ((-64 - 90) * Math.PI) / 180,
+      ((64 - 90) * Math.PI) / 180
+    );
+    ctx.stroke();
+
+    ctx.setLineDash([3, 7]);
+    ctx.strokeStyle = "rgba(212, 164, 65, 0.14)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(
+      meridianCx,
+      meridianCy,
+      dashedR,
+      ((-60 - 90) * Math.PI) / 180,
+      ((60 - 90) * Math.PI) / 180
+    );
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Degree ticks (-60..+60 every 5 deg)
+    for (let deg = -60; deg <= 60; deg += 5) {
+      const rad = ((deg - 90) * Math.PI) / 180;
+      const isMajor = deg % 15 === 0;
+      const r1 = isMajor ? outerR - 11 : outerR - 5;
+      ctx.strokeStyle = isMajor
+        ? "rgba(231, 194, 107, 0.48)"
+        : "rgba(231, 194, 107, 0.22)";
+      ctx.lineWidth = isMajor ? 1.4 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(
+        meridianCx + r1 * Math.cos(rad),
+        meridianCy + r1 * Math.sin(rad)
+      );
+      ctx.lineTo(
+        meridianCx + outerR * Math.cos(rad),
+        meridianCy + outerR * Math.sin(rad)
+      );
+      ctx.stroke();
+    }
+
+    // Roman numerals along zenith arc
+    const numerals = [
+      { label: "IX", deg: -45 },
+      { label: "X", deg: -30 },
+      { label: "XI", deg: -15 },
+      { label: "XII", deg: 0 },
+      { label: "I", deg: 15 },
+      { label: "II", deg: 30 },
+      { label: "III", deg: 45 },
+    ];
+    ctx.fillStyle = "rgba(244, 214, 132, 0.56)";
+    ctx.font = `400 18px ${serifFont}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const n of numerals) {
+      const rad = ((n.deg - 90) * Math.PI) / 180;
+      const x = meridianCx + textR * Math.cos(rad);
+      const y = meridianCy + textR * Math.sin(rad);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate((n.deg * Math.PI) / 180);
+      ctx.fillText(n.label, 0, 0);
+      ctx.restore();
+    }
+
+    // Zenith plumb line & dot
+    ctx.strokeStyle = "rgba(244, 214, 132, 0.25)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(meridianCx, meridianCy - innerR + 8);
+    ctx.lineTo(meridianCx, meridianCy - 140);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(244, 214, 132, 0.52)";
+    ctx.beginPath();
+    ctx.arc(meridianCx, meridianCy - innerR + 8, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft faded horizon rule under title zone
+    const horizonGrad = ctx.createLinearGradient(250, 350, 950, 350);
+    horizonGrad.addColorStop(0, "rgba(212, 164, 65, 0)");
+    horizonGrad.addColorStop(0.25, "rgba(212, 164, 65, 0.22)");
+    horizonGrad.addColorStop(0.75, "rgba(212, 164, 65, 0.22)");
+    horizonGrad.addColorStop(1, "rgba(212, 164, 65, 0)");
+    ctx.strokeStyle = horizonGrad;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(250, 350);
+    ctx.lineTo(950, 350);
     ctx.stroke();
     ctx.restore();
 
-    // Load 3D brass title plate if default eventName, fallback to serif text
+    // 4. 3D Brass Title Plate + Tagline
     let drewTitlePlate = false;
     if (eventName.trim().toLowerCase() === "tanglaw ii") {
       try {
-        const titleImg = new Image();
-        titleImg.src = "/art/tanglaw-title-3d.png";
-        await new Promise<void>((resolve, reject) => {
-          titleImg.onload = () => resolve();
-          titleImg.onerror = () => reject(new Error("Title plate failed"));
-        });
-        const targetW = 760;
+        const titleImg = await loadCanvasImage("/art/tanglaw-title-3d.png");
+        const targetW = 720;
         const targetH = Math.round((titleImg.height / titleImg.width) * targetW);
+        ctx.save();
+        ctx.shadowColor = "rgba(8, 3, 15, 0.65)";
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
         ctx.drawImage(
           titleImg,
           (1200 - targetW) / 2,
-          205 - targetH / 2,
+          242 - targetH / 2,
           targetW,
           targetH
         );
+        ctx.restore();
         drewTitlePlate = true;
       } catch {
         drewTitlePlate = false;
@@ -173,58 +459,122 @@ export function QrStudio({
     }
 
     ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
     if (!drewTitlePlate) {
       ctx.fillStyle = "#F4D684";
-      ctx.font = "600 84px Georgia, serif";
-      ctx.fillText(eventName.toUpperCase(), 600, 235);
+      ctx.font = `600 84px ${serifFont}`;
+      ctx.fillText(eventName.toUpperCase(), 600, 268);
     }
 
     ctx.fillStyle = "#F4D684";
-    ctx.font = "italic 40px Georgia, serif";
-    ctx.fillText(eventTagline, 600, 345);
+    ctx.font = `italic 400 40px ${serifFont}`;
+    ctx.fillText(eventTagline, 600, 358);
 
-    // Fine brass divider
-    ctx.fillStyle = "rgba(212, 164, 65, 0.55)";
-    ctx.fillRect(360, 390, 480, 2);
+    // Tapered brass divider above QR frame
+    const divGrad = ctx.createLinearGradient(420, 402, 780, 402);
+    divGrad.addColorStop(0, "rgba(212, 164, 65, 0)");
+    divGrad.addColorStop(0.5, "rgba(212, 164, 65, 0.7)");
+    divGrad.addColorStop(1, "rgba(212, 164, 65, 0)");
+    ctx.fillStyle = divGrad;
+    ctx.fillRect(420, 402, 360, 1.5);
 
-    // Warm ivory QR frame
-    const qrBoxSize = 680;
+    // 5. Double-matted warm cotton parchment QR frame (QR matrix remains clean)
+    const qrBoxSize = 632;
     const qrBoxX = (1200 - qrBoxSize) / 2;
     const qrBoxY = 450;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(6, 2, 12, 0.52)";
+    ctx.shadowBlur = 42;
+    ctx.shadowOffsetY = 16;
     ctx.fillStyle = "#FAF4E6";
     ctx.fillRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize);
+    ctx.restore();
+
     ctx.strokeStyle = "#D4A441";
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 2;
     ctx.strokeRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize);
 
-    const img = new Image();
-    img.src = pngDataUrl;
-    await new Promise<void>((resolve, reject) => {
-      img.onload = () => resolve();
-      img.onerror = () => reject(new Error("Could not render QR image"));
-    });
-    ctx.drawImage(img, qrBoxX + 36, qrBoxY + 36, qrBoxSize - 72, qrBoxSize - 72);
+    ctx.strokeStyle = "#C8AD7A";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(
+      qrBoxX + 12,
+      qrBoxY + 12,
+      qrBoxSize - 24,
+      qrBoxSize - 24
+    );
 
-    // Footer call to action + colophon
+    const qrImg = await loadCanvasImage(pngDataUrl);
+    const qrPad = (qrBoxSize - 556) / 2;
+    ctx.drawImage(qrImg, qrBoxX + qrPad, qrBoxY + qrPad, 556, 556);
+
+    // 6. Action Callout (zero middots)
+    ctx.textAlign = "center";
     ctx.fillStyle = "#F6EEDC";
-    ctx.font = "700 38px sans-serif";
-    ctx.fillText("Scan to Write a Letter to Your Future Self", 600, 1230);
+    ctx.font = `600 42px ${serifFont}`;
+    ctx.fillText("Write a Letter to Your Future Self", 600, 1170);
 
     ctx.fillStyle = "#CBBAD9";
-    ctx.font = "400 28px sans-serif";
-    ctx.fillText("January 23–24, 2027 · Delivered Right on Time", 600, 1288);
+    ctx.font = `400 24px ${sansFont}`;
+    ctx.fillText(
+      "Scan with your phone camera to seal a private letter for a future date.",
+      600,
+      1222
+    );
 
     ctx.fillStyle = "#F4D684";
-    ctx.font = "600 23px monospace";
-    ctx.fillText(targetUrl, 600, 1365);
+    ctx.font = `500 23px ${monoFont}`;
+    ctx.fillText(displayUrl, 600, 1286);
+
+    // 7. Anchored two-column print footer with centered brass lantern seal (zero middots)
+    const ruleY = 1366;
+    ctx.strokeStyle = "rgba(212, 164, 65, 0.42)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(104, ruleY);
+    ctx.lineTo(554, ruleY);
+    ctx.moveTo(646, ruleY);
+    ctx.lineTo(1096, ruleY);
+    ctx.stroke();
+
+    let drewSeal = false;
+    try {
+      const sealImg = await loadCanvasImage("/art/tanglaw-email-seal.png");
+      ctx.drawImage(sealImg, 600 - 27, ruleY - 27, 54, 54);
+      drewSeal = true;
+    } catch {
+      drewSeal = false;
+    }
+
+    if (!drewSeal) {
+      ctx.strokeStyle = "#D4A441";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(600, ruleY, 20, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#F4D684";
+      ctx.beginPath();
+      ctx.arc(600, ruleY, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#F4D684";
+    ctx.font = `500 23px ${serifFont}`;
+    ctx.fillText("Junior Philippine Institute of Accountants", 104, 1438);
 
     ctx.fillStyle = "#CBBAD9";
-    ctx.font = "600 20px sans-serif";
-    ctx.fillText(
-      "JPIA — DE LA SALLE LIPA LOCAL CHAPTER · KAIROS JPIA",
-      600,
-      1465
-    );
+    ctx.font = `400 19px ${sansFont}`;
+    ctx.fillText("De La Salle Lipa Local Chapter", 104, 1470);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#F4D684";
+    ctx.font = `600 21px ${sansFont}`;
+    ctx.fillText("KAIROS JPIA", 1096, 1438);
+
+    ctx.fillStyle = "#CBBAD9";
+    ctx.font = `400 19px ${sansFont}`;
+    ctx.fillText("January 23–24, 2027", 1096, 1470);
 
     const posterUrl = canvas.toDataURL("image/png");
     triggerDownload(posterUrl, "tanglaw-ii-printable-qr-poster.png");
@@ -354,6 +704,16 @@ export function QrStudio({
         </section>
 
         <aside className={styles.posterPreview} aria-label="QR Poster Preview">
+          <div className={styles.posterMeridian} aria-hidden="true">
+            <RomanMeridianArc />
+          </div>
+          <div className={styles.posterLanternLeft} aria-hidden="true">
+            <LanternIcon size={24} />
+          </div>
+          <div className={styles.posterLanternRight} aria-hidden="true">
+            <LanternIcon size={28} />
+          </div>
+
           <div className={styles.posterInner}>
             <TanglawTitlePlate
               eventName={eventName}
@@ -374,8 +734,8 @@ export function QrStudio({
               ) : (
                 <div
                   style={{
-                    width: 240,
-                    height: 240,
+                    width: 228,
+                    height: 228,
                     display: "grid",
                     placeItems: "center",
                     color: "#23142c",
@@ -388,10 +748,30 @@ export function QrStudio({
             </div>
 
             <p className={styles.posterScanCopy}>
-              Scan to Write a Letter to Your Future Self
+              Write a Letter to Your Future Self
             </p>
-            <p className={styles.posterUrl}>{targetUrl}</p>
-            <p className={styles.posterColophon}>JPIA DLSL · KAIROS JPIA</p>
+            <p className={styles.posterScanSub}>
+              Scan with your phone camera to seal a private letter for a future
+              date.
+            </p>
+            <p className={styles.posterUrl}>{displayUrl}</p>
+
+            <div className={styles.posterFooter}>
+              <div className={styles.posterFooterLeft}>
+                <span className={styles.posterFooterOrg}>
+                  Junior Philippine Institute of Accountants
+                </span>
+                <span className={styles.posterFooterSub}>
+                  De La Salle Lipa Local Chapter
+                </span>
+              </div>
+              <div className={styles.posterFooterRight}>
+                <span className={styles.posterFooterKairos}>KAIROS JPIA</span>
+                <span className={styles.posterFooterDate}>
+                  January 23–24, 2027
+                </span>
+              </div>
+            </div>
           </div>
         </aside>
       </div>
@@ -432,15 +812,16 @@ export function QrStudio({
 
             <p
               className={styles.posterScanCopy}
-              style={{ fontSize: "1.22rem", marginBottom: "0.3rem" }}
+              style={{ fontSize: "1.32rem", marginBottom: "0.3rem" }}
             >
-              Scan to Write a Letter to Your Future Self
+              Write a Letter to Your Future Self
             </p>
             <p className={styles.posterUrl} style={{ fontSize: "0.94rem" }}>
-              {targetUrl}
+              {displayUrl}
             </p>
-            <p className={styles.posterColophon}>
-              Junior Philippine Institute of Accountants · De La Salle Lipa
+            <p className={styles.stageColophon}>
+              Junior Philippine Institute of Accountants — De La Salle Lipa
+              Local Chapter
             </p>
           </div>
         </div>
