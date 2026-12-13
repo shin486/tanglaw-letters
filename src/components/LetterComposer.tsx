@@ -8,7 +8,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   addMonthsToDateString,
@@ -64,6 +63,85 @@ const REFLECTION_PROMPTS = [
   "What prayer, dream, or milestone in your studies or career are you entrusting to time?",
   "If you are writing to someone else at Tanglaw II, what memory from today do you want them never to forget?",
 ];
+
+type SocialChannelId = "facebook" | "instagram" | "tiktok" | "youtube";
+
+const SOCIAL_CHANNELS: ReadonlyArray<{
+  id: SocialChannelId;
+  label: string;
+  href: string;
+  title: string;
+}> = [
+  {
+    id: "facebook",
+    label: "Facebook",
+    href: "https://www.facebook.com/JPIADELASALLELIPA",
+    title: "Facebook — /JPIADELASALLELIPA",
+  },
+  {
+    id: "instagram",
+    label: "Instagram",
+    href: "https://www.instagram.com/kairosjpia/",
+    title: "Instagram — @kairosjpia",
+  },
+  {
+    id: "tiktok",
+    label: "TikTok",
+    href: "https://www.tiktok.com/@kairos.jpia",
+    title: "TikTok — @kairos.jpia",
+  },
+  {
+    id: "youtube",
+    label: "YouTube",
+    href: "https://www.youtube.com/@jpia-dlslofficial8669",
+    title: "YouTube — JPIA - DLSL Official",
+  },
+];
+
+function SocialChannelIcon({ id }: { id: SocialChannelId }) {
+  const sharedProps = {
+    viewBox: "0 0 24 24",
+    width: 15,
+    height: 15,
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.7,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    className: styles.socialIcon,
+    "aria-hidden": true as const,
+  };
+
+  switch (id) {
+    case "facebook":
+      return (
+        <svg {...sharedProps}>
+          <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+        </svg>
+      );
+    case "instagram":
+      return (
+        <svg {...sharedProps}>
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "tiktok":
+      return (
+        <svg {...sharedProps}>
+          <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+        </svg>
+      );
+    case "youtube":
+      return (
+        <svg {...sharedProps}>
+          <rect x="2.5" y="5.5" width="19" height="13" rx="3.5" />
+          <polygon points="10,9.2 15.2,12 10,14.8" fill="currentColor" stroke="none" />
+        </svg>
+      );
+  }
+}
 
 interface SavedReceipt {
   id: string;
@@ -770,23 +848,32 @@ export function LetterComposer({
       </main>
 
       <footer className={styles.footer}>
-        <p className={styles.footerBrand}>
-          Junior Philippine Institute of Accountants — De La Salle Lipa Local
-          Chapter · KAIROS JPIA
-        </p>
-        <div className={styles.footerLinks}>
-          <span>FB /JPIADELASALLELIPA</span>
-          <span>IG @kairosjpia</span>
-          <span>TikTok @kairos.jpia</span>
-          <span>YT /JPIADLSL-OFFICIAL</span>
+        <div className={styles.footerIdentity}>
+          <p className={styles.footerOrg}>
+            Junior Philippine Institute of Accountants
+          </p>
+          <p className={styles.footerChapter}>
+            De La Salle Lipa Local Chapter · KAIROS JPIA
+          </p>
         </div>
-        <nav className={styles.footerNav} aria-label="Event Organizer Tools">
-          <Link href="/qr" className={styles.footerNavLink}>
-            Event QR Studio
-          </Link>
-          <Link href="/admin" className={styles.footerNavLink}>
-            Organizer Admin
-          </Link>
+        <nav
+          className={styles.footerSocials}
+          aria-label="JPIA DLSL Social Channels"
+        >
+          {SOCIAL_CHANNELS.map((channel) => (
+            <a
+              key={channel.id}
+              href={channel.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.socialLink}
+              aria-label={channel.title}
+              title={channel.title}
+            >
+              <SocialChannelIcon id={channel.id} />
+              <span>{channel.label}</span>
+            </a>
+          ))}
         </nav>
       </footer>
 
