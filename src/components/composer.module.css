@@ -218,87 +218,59 @@
   padding: 0.55rem 0.65rem;
 }
 
-/* Chronological Horizon Ruler (compact brass-ruled timeline strip) */
+/* Chronological Horizon Ruler (clean ruled baseline tabs — zero nested boxes) */
 .horizonRuler {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 2px;
-  padding: 3px;
-  background: rgba(235, 222, 194, 0.5);
-  border: 1px solid var(--folio-rule-strong);
-  border-radius: var(--radius-control);
+  border-bottom: 1px solid var(--folio-rule-strong);
 }
 
 .horizonStop {
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.12rem;
-  min-height: 52px;
-  padding: 0.42rem 0.2rem 0.52rem;
+  min-height: 42px;
+  padding: 0.5rem 0.25rem 0.58rem;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: 2px;
+  border: none;
+  border-radius: 2px 2px 0 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--ink-folio-muted);
-  transition: background-color 150ms ease, border-color 150ms ease,
-    color 150ms ease, box-shadow 150ms ease;
+  transition: color 150ms ease, background-color 150ms ease;
 }
 
 .horizonStop:hover {
-  background: rgba(255, 253, 247, 0.65);
   color: var(--ink-folio);
+  background: rgba(235, 222, 194, 0.32);
 }
 
 .horizonStopActive {
-  background: #fffdf7;
-  border-color: var(--brass-deep);
   color: var(--ink-folio);
-  box-shadow: 0 1px 3px rgba(35, 20, 44, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  font-weight: 600;
+  background: rgba(235, 222, 194, 0.24);
 }
 
 .horizonStopActive:hover {
-  background: #fffdf7;
-  border-color: var(--brass-deep);
+  background: rgba(235, 222, 194, 0.34);
 }
 
 .horizonStopActive::after {
   content: "";
   position: absolute;
-  bottom: 4px;
-  left: 50%;
-  width: 4px;
-  height: 4px;
-  background: var(--brass-deep);
-  transform: translateX(-50%) rotate(45deg);
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ink-folio);
   pointer-events: none;
-}
-
-.horizonDuration {
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: 0.94rem;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: 0.01em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.horizonTarget {
-  font-size: 0.68rem;
-  font-weight: 500;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-folio-muted);
-  white-space: nowrap;
-}
-
-.horizonStopActive .horizonTarget {
-  color: #785212;
-  font-weight: 600;
 }
 
 /* Engraved Brass Seal & Live Time Horizon */

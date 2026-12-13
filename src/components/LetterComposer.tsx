@@ -143,35 +143,6 @@ function SocialChannelIcon({ id }: { id: SocialChannelId }) {
   }
 }
 
-const SHORT_MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-] as const;
-
-function formatPresetTarget(dateStr: string, showMonth: boolean): string {
-  const [yearStr, monthStr] = dateStr.split("-");
-  const monthIndex = Number(monthStr) - 1;
-  if (
-    showMonth &&
-    yearStr &&
-    monthIndex >= 0 &&
-    monthIndex < SHORT_MONTHS.length
-  ) {
-    return `${SHORT_MONTHS[monthIndex]} '${yearStr.slice(2)}`;
-  }
-  return yearStr || dateStr;
-}
-
 interface SavedReceipt {
   id: string;
   recipientEmail: string;
@@ -492,53 +463,12 @@ export function LetterComposer({
     setDeliverDate(dateLimits.oneYear || dateLimits.minDate || "");
   }, [dateLimits.minDate, dateLimits.oneYear]);
 
-  const oneYearSharesYear = Boolean(
-    dateLimits.sixMonths &&
-      dateLimits.oneYear &&
-      dateLimits.sixMonths.slice(0, 4) === dateLimits.oneYear.slice(0, 4)
-  );
-
   const presets = [
-    {
-      shortLabel: "6M",
-      fullLabel: "6 Months",
-      value: dateLimits.sixMonths,
-      target: dateLimits.sixMonths
-        ? formatPresetTarget(dateLimits.sixMonths, true)
-        : "",
-    },
-    {
-      shortLabel: "1Y",
-      fullLabel: "1 Year",
-      value: dateLimits.oneYear,
-      target: dateLimits.oneYear
-        ? formatPresetTarget(dateLimits.oneYear, oneYearSharesYear)
-        : "",
-    },
-    {
-      shortLabel: "2Y",
-      fullLabel: "2 Years",
-      value: dateLimits.twoYears,
-      target: dateLimits.twoYears
-        ? formatPresetTarget(dateLimits.twoYears, false)
-        : "",
-    },
-    {
-      shortLabel: "5Y",
-      fullLabel: "5 Years",
-      value: dateLimits.fiveYears,
-      target: dateLimits.fiveYears
-        ? formatPresetTarget(dateLimits.fiveYears, false)
-        : "",
-    },
-    {
-      shortLabel: "10Y",
-      fullLabel: "10 Years",
-      value: dateLimits.tenYears,
-      target: dateLimits.tenYears
-        ? formatPresetTarget(dateLimits.tenYears, false)
-        : "",
-    },
+    { shortLabel: "6M", fullLabel: "6 Months", value: dateLimits.sixMonths },
+    { shortLabel: "1Y", fullLabel: "1 Year", value: dateLimits.oneYear },
+    { shortLabel: "2Y", fullLabel: "2 Years", value: dateLimits.twoYears },
+    { shortLabel: "5Y", fullLabel: "5 Years", value: dateLimits.fiveYears },
+    { shortLabel: "10Y", fullLabel: "10 Years", value: dateLimits.tenYears },
   ].filter((item, idx, arr) => {
     if (!item.value) return false;
     return arr.findIndex((other) => other.value === item.value) === idx;
@@ -729,12 +659,7 @@ export function LetterComposer({
                           }
                         }}
                       >
-                        <span className={styles.horizonDuration}>
-                          {preset.shortLabel}
-                        </span>
-                        <span className={styles.horizonTarget}>
-                          {preset.target}
-                        </span>
+                        {preset.shortLabel}
                       </button>
                     );
                   })}
