@@ -136,3 +136,47 @@ export function formatDisplayDate(deliverDate: string): string {
   }
   return displayDateFormatter.format(new Date(`${deliverDate}T12:00:00.000Z`));
 }
+
+export function formatTimeHorizon(
+  deliverDate: string,
+  todayDate: string = getManilaTodayString()
+): string {
+  const start = parseDateParts(todayDate);
+  const end = parseDateParts(deliverDate);
+  if (!start || !end) {
+    return "";
+  }
+
+  const startMs = Date.UTC(start.year, start.month - 1, start.day);
+  const endMs = Date.UTC(end.year, end.month - 1, end.day);
+  const totalDays = Math.round((endMs - startMs) / 86_400_000);
+
+  if (totalDays <= 0) {
+    return "";
+  }
+  if (totalDays === 1) {
+    return "tomorrow";
+  }
+
+  let totalMonths = (end.year - start.year) * 12 + (end.month - start.month);
+  if (addMonthsToDateString(todayDate, totalMonths) > deliverDate) {
+    totalMonths -= 1;
+  }
+
+  if (totalMonths <= 0) {
+    return `${totalDays} days from today`;
+  }
+
+  const years = Math.floor(totalMonths / 12);
+  const months = totalMonths % 12;
+
+  if (years > 0 && months === 0) {
+    return `${years} ${years === 1 ? "year" : "years"} from today`;
+  }
+  if (years === 0 && months > 0) {
+    return `${months} ${months === 1 ? "month" : "months"} from today`;
+  }
+  return `${years} ${years === 1 ? "year" : "years"}, ${months} ${
+    months === 1 ? "month" : "months"
+  } from today`;
+}

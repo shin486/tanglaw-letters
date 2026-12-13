@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { LanternIcon } from "./LanternArtwork";
+import { BrassSealEmblem, LanternIcon } from "./LanternArtwork";
 import styles from "./composer.module.css";
 
 interface LanternSuccessProps {
@@ -54,14 +54,16 @@ export function LanternSuccess({
       </p>
 
       <div className={styles.successMetaCard}>
-        <div>
+        <div className={styles.successMetaRow}>
           <div className={styles.summaryItemLabel}>Recipient</div>
           <div className={styles.summaryHighlight}>{recipientEmail}</div>
         </div>
-        <div>
-          <div className={styles.summaryItemLabel}>Arrival Postmark</div>
-          <div className={styles.summaryHighlight}>
-            {deliverDateDisplay} · {deliverTimeDisplay}
+        <div className={styles.successDateRow}>
+          <BrassSealEmblem size={32} className={styles.arrivalSeal} />
+          <div className={styles.arrivalCopy}>
+            <div className={styles.summaryItemLabel}>Scheduled Arrival</div>
+            <span className={styles.arrivalDate}>{deliverDateDisplay}</span>
+            <span className={styles.arrivalMeta}>{deliverTimeDisplay}</span>
           </div>
         </div>
       </div>

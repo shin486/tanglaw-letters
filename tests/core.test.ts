@@ -5,6 +5,7 @@ import {
   addMonthsToDateString,
   computeDeliverAtUtc,
   formatDisplayDate,
+  formatTimeHorizon,
   getConfiguredMaxYears,
   getManilaTodayString,
   isValidDateString,
@@ -63,6 +64,35 @@ test("dates: Asia/Manila 8:00 AM PHT UTC mapping, invalid dates, and month clamp
   // Month-end clamping
   assert.equal(addMonthsToDateString("2027-01-31", 1), "2027-02-28");
   assert.equal(addMonthsToDateString("2024-02-29", 12), "2025-02-28");
+});
+
+test("dates: formatTimeHorizon produces natural human distance labels", () => {
+  assert.equal(formatTimeHorizon("2026-12-14", "2026-12-13"), "tomorrow");
+  assert.equal(
+    formatTimeHorizon("2026-12-25", "2026-12-13"),
+    "12 days from today"
+  );
+  assert.equal(
+    formatTimeHorizon("2027-06-13", "2026-12-13"),
+    "6 months from today"
+  );
+  assert.equal(
+    formatTimeHorizon("2027-12-13", "2026-12-13"),
+    "1 year from today"
+  );
+  assert.equal(
+    formatTimeHorizon("2028-03-13", "2026-12-13"),
+    "1 year, 3 months from today"
+  );
+  assert.equal(
+    formatTimeHorizon("2036-12-13", "2026-12-13"),
+    "10 years from today"
+  );
+  // Month-end clamping boundary
+  assert.equal(
+    formatTimeHorizon("2027-02-28", "2027-01-31"),
+    "1 month from today"
+  );
 });
 
 test("email-guards: Gmail typo suggestions and @dlsl.edu.ph school detection", () => {

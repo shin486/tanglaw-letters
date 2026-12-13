@@ -13,6 +13,7 @@ import { useSearchParams } from "next/navigation";
 import {
   addMonthsToDateString,
   formatDisplayDate,
+  formatTimeHorizon,
   getConfiguredMaxYears,
   getManilaTodayString,
   getMaxDeliverDate,
@@ -29,7 +30,11 @@ import {
   MIN_BODY_LENGTH,
 } from "@/lib/validation";
 import { ConfirmLetterModal } from "./ConfirmLetterModal";
-import { RomanMeridianArc, TanglawTitlePlate } from "./LanternArtwork";
+import {
+  BrassSealEmblem,
+  RomanMeridianArc,
+  TanglawTitlePlate,
+} from "./LanternArtwork";
 import { LanternSuccess } from "./LanternSuccess";
 import styles from "./composer.module.css";
 
@@ -226,6 +231,14 @@ export function LetterComposer({
     if (!trimmed) return 0;
     return trimmed.split(/\s+/).length;
   }, [body]);
+
+  const deliveryHorizon = useMemo(
+    () =>
+      deliverDate && dateLimits.today
+        ? formatTimeHorizon(deliverDate, dateLimits.today)
+        : "",
+    [deliverDate, dateLimits.today]
+  );
 
   const handleCyclePrompt = () => {
     setPromptIdx((prev) =>
@@ -604,14 +617,16 @@ export function LetterComposer({
                 </div>
 
                 {deliverDate ? (
-                  <div className={styles.postmarkStamp}>
-                    <span className={styles.postmarkKicker}>
-                      Scheduled Arrival · Manila Time
-                    </span>
-                    <span className={styles.postmarkValue}>
-                      ARRIVES · {formatDisplayDate(deliverDate).toUpperCase()} ·
-                      08:00 PHT
-                    </span>
+                  <div className={styles.arrivalSummary}>
+                    <BrassSealEmblem size={32} className={styles.arrivalSeal} />
+                    <div className={styles.arrivalCopy}>
+                      <span className={styles.arrivalDate}>
+                        {formatDisplayDate(deliverDate)}
+                      </span>
+                      <span className={styles.arrivalMeta}>
+                        8:00 AM PHT{deliveryHorizon ? ` · ${deliveryHorizon}` : ""}
+                      </span>
+                    </div>
                   </div>
                 ) : null}
 
