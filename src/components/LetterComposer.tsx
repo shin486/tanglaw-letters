@@ -765,7 +765,7 @@ export function LetterComposer({
                   className={styles.promptLinkBtn}
                   onClick={handleCyclePrompt}
                 >
-                  {promptIdx === null ? "Need a prompt?" : "Another prompt"}
+                  {promptIdx === null ? "Guiding question" : "Next question"}
                 </button>
               </div>
 
@@ -793,7 +793,7 @@ export function LetterComposer({
                   <button
                     type="button"
                     className={styles.promptDismissBtn}
-                    aria-label="Hide reflection prompt"
+                    aria-label="Hide guiding question"
                     onClick={() => setPromptIdx(null)}
                   >
                     &times;
