@@ -674,49 +674,73 @@ export function LetterComposer({
 
                 <div className={styles.field}>
                   <label htmlFor="deliver-date" className={styles.label}>
-                    Custom Date{" "}
+                    Delivery Date{" "}
                     <span className={styles.optional}>
                       (up to {dateLimits.maxYears}{" "}
                       {dateLimits.maxYears === 1 ? "year" : "years"} ahead)
                     </span>
                   </label>
-                  <input
-                    id="deliver-date"
-                    name="deliverDate"
-                    type="date"
-                    min={dateLimits.minDate || undefined}
-                    max={dateLimits.maxDate || undefined}
-                    className={`${styles.ruleInput} ${
-                      fieldErrors.deliverDate ? styles.ruleInputError : ""
+                  <div
+                    className={`${styles.dateTrigger} ${
+                      fieldErrors.deliverDate ? styles.dateTriggerError : ""
                     }`}
-                    value={deliverDate}
-                    onChange={(e) => {
-                      setDeliverDate(e.target.value);
-                      if (fieldErrors.deliverDate) {
-                        setFieldErrors((p) => ({ ...p, deliverDate: "" }));
-                      }
-                    }}
-                    required
-                  />
+                  >
+                    <span className={styles.dateDisplayValue}>
+                      {deliverDate
+                        ? formatDisplayDate(deliverDate)
+                        : "Choose a date"}
+                    </span>
+                    <svg
+                      width="17"
+                      height="17"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      className={styles.dateCalendarIcon}
+                    >
+                      <rect x="3" y="4.5" width="18" height="16.5" rx="2" />
+                      <line x1="16" y1="2.5" x2="16" y2="6.5" />
+                      <line x1="8" y1="2.5" x2="8" y2="6.5" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                    <input
+                      id="deliver-date"
+                      name="deliverDate"
+                      type="date"
+                      min={dateLimits.minDate || undefined}
+                      max={dateLimits.maxDate || undefined}
+                      className={styles.nativeDateOverlay}
+                      value={deliverDate}
+                      onClick={(e) => {
+                        try {
+                          e.currentTarget.showPicker?.();
+                        } catch {}
+                      }}
+                      onChange={(e) => {
+                        setDeliverDate(e.target.value);
+                        if (fieldErrors.deliverDate) {
+                          setFieldErrors((p) => ({ ...p, deliverDate: "" }));
+                        }
+                      }}
+                      required
+                    />
+                  </div>
+                  {deliverDate ? (
+                    <p className={styles.arrivalMeta}>
+                      Arrives at 8:00 AM PHT
+                      {deliveryHorizon ? ` · ${deliveryHorizon}` : ""}
+                    </p>
+                  ) : null}
                   {fieldErrors.deliverDate ? (
                     <div className={styles.noticeError}>
                       {fieldErrors.deliverDate}
                     </div>
                   ) : null}
                 </div>
-
-                {deliverDate ? (
-                  <div className={styles.arrivalSummary}>
-                    <div className={styles.arrivalCopy}>
-                      <span className={styles.arrivalDate}>
-                        {formatDisplayDate(deliverDate)}
-                      </span>
-                      <span className={styles.arrivalMeta}>
-                        8:00 AM PHT{deliveryHorizon ? ` · ${deliveryHorizon}` : ""}
-                      </span>
-                    </div>
-                  </div>
-                ) : null}
 
                 {requirePasscode ? (
                   <div className={styles.field}>
