@@ -77,7 +77,7 @@ export async function dispatchDueLetters(options?: {
 }): Promise<DispatchSummary> {
   const now = options?.now ?? new Date();
   const nowIso = now.toISOString();
-  const batchSize = Math.min(Math.max(1, options?.batchSize ?? 40), 100);
+  const batchSize = Math.min(Math.max(1, options?.batchSize ?? 100), 250);
   const provider = getMailProvider();
   const throttleMs =
     options?.throttleMs ?? (provider === "gmail" ? 600 : 0);

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { dispatchDueLetters } from "@/lib/dispatcher";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function POST() {
   if (!(await isAdminAuthenticated())) {

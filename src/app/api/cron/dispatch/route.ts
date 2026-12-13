@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { constantTimeEqual } from "@/lib/crypto";
 import { dispatchDueLetters } from "@/lib/dispatcher";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 async function handleDispatch(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET?.trim();
