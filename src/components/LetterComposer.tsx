@@ -730,7 +730,6 @@ export function LetterComposer({
                     {body.length.toLocaleString()} /{" "}
                     {MAX_BODY_LENGTH.toLocaleString()} chars
                   </span>
-                  <span>Encrypted at rest with AES-256-GCM</span>
                 </div>
                 {fieldErrors.body ? (
                   <div className={styles.noticeError}>{fieldErrors.body}</div>
