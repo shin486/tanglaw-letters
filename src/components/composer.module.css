@@ -792,12 +792,34 @@
   text-align: left;
 }
 
+.footerMarks {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
 .footerCrest {
   width: 42px;
   height: 42px;
   flex-shrink: 0;
   display: block;
   border-radius: 50%;
+}
+
+.footerMarkDivider {
+  width: 1px;
+  height: 28px;
+  background: rgba(212, 164, 65, 0.34);
+  flex-shrink: 0;
+}
+
+.footerKairos {
+  width: auto;
+  height: 42px;
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
 }
 
 .footerIdentityCopy {

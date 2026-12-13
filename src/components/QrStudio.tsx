@@ -562,7 +562,7 @@ export function QrStudio({
     let crestDrawn = false;
     try {
       const crestImg = await loadCanvasImage("/art/jpia-dlsl-crest.png");
-      ctx.drawImage(crestImg, 104, 1408, 76, 76);
+      ctx.drawImage(crestImg, 104, 1412, 76, 76);
       crestDrawn = true;
     } catch {
       crestDrawn = false;
@@ -572,20 +572,37 @@ export function QrStudio({
     ctx.textAlign = "left";
     ctx.fillStyle = "#F4D684";
     ctx.font = `500 23px ${serifFont}`;
-    ctx.fillText("Junior Philippine Institute of Accountants", leftTextX, 1438);
+    ctx.fillText("Junior Philippine Institute of Accountants", leftTextX, 1442);
 
     ctx.fillStyle = "#CBBAD9";
     ctx.font = `400 19px ${sansFont}`;
-    ctx.fillText("De La Salle Lipa Local Chapter", leftTextX, 1470);
+    ctx.fillText("De La Salle Lipa Local Chapter", leftTextX, 1474);
+
+    let kairosDrawn = false;
+    try {
+      const kairosImg = await loadCanvasImage("/art/kairos-jpia-logo.png");
+      const targetH = 78;
+      const drawW = Math.round((kairosImg.width / kairosImg.height) * targetH);
+      ctx.drawImage(kairosImg, 1096 - drawW, 1392, drawW, targetH);
+      kairosDrawn = true;
+    } catch {
+      kairosDrawn = false;
+    }
 
     ctx.textAlign = "right";
-    ctx.fillStyle = "#F4D684";
-    ctx.font = `600 21px ${sansFont}`;
-    ctx.fillText("KAIROS JPIA", 1096, 1438);
+    if (kairosDrawn) {
+      ctx.fillStyle = "#CBBAD9";
+      ctx.font = `400 19px ${sansFont}`;
+      ctx.fillText("January 23–24, 2027", 1096, 1496);
+    } else {
+      ctx.fillStyle = "#F4D684";
+      ctx.font = `600 21px ${sansFont}`;
+      ctx.fillText("KAIROS JPIA", 1096, 1442);
 
-    ctx.fillStyle = "#CBBAD9";
-    ctx.font = `400 19px ${sansFont}`;
-    ctx.fillText("January 23–24, 2027", 1096, 1470);
+      ctx.fillStyle = "#CBBAD9";
+      ctx.font = `400 19px ${sansFont}`;
+      ctx.fillText("January 23–24, 2027", 1096, 1474);
+    }
 
     const posterUrl = canvas.toDataURL("image/png");
     triggerDownload(posterUrl, "tanglaw-ii-printable-qr-poster.png");
@@ -787,7 +804,14 @@ export function QrStudio({
                 </div>
               </div>
               <div className={styles.posterFooterRight}>
-                <span className={styles.posterFooterKairos}>KAIROS JPIA</span>
+                <Image
+                  src="/art/kairos-jpia-logo.png"
+                  alt="KAIROS JPIA — In Time, With Grace"
+                  width={96}
+                  height={67}
+                  loading="eager"
+                  className={styles.posterKairosLogo}
+                />
                 <span className={styles.posterFooterDate}>
                   January 23–24, 2027
                 </span>

@@ -853,20 +853,31 @@ export function LetterComposer({
 
       <footer className={styles.footer}>
         <div className={styles.footerIdentity}>
-          <Image
-            src="/art/jpia-dlsl-crest.png"
-            alt="JPIA De La Salle Lipa"
-            width={42}
-            height={42}
-            loading="eager"
-            className={styles.footerCrest}
-          />
+          <div className={styles.footerMarks}>
+            <Image
+              src="/art/jpia-dlsl-crest.png"
+              alt="JPIA De La Salle Lipa"
+              width={42}
+              height={42}
+              loading="eager"
+              className={styles.footerCrest}
+            />
+            <span className={styles.footerMarkDivider} aria-hidden="true" />
+            <Image
+              src="/art/kairos-jpia-logo.png"
+              alt="KAIROS JPIA — In Time, With Grace"
+              width={88}
+              height={61}
+              loading="eager"
+              className={styles.footerKairos}
+            />
+          </div>
           <div className={styles.footerIdentityCopy}>
             <p className={styles.footerOrg}>
               Junior Philippine Institute of Accountants
             </p>
             <p className={styles.footerChapter}>
-              De La Salle Lipa Local Chapter · KAIROS JPIA
+              De La Salle Lipa Local Chapter
             </p>
           </div>
         </div>
