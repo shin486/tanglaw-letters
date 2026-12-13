@@ -1,6 +1,7 @@
 "use client";
 
 import React, { startTransition, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import QRCode from "qrcode";
 import {
@@ -25,7 +26,7 @@ function formatDisplayUrl(rawUrl: string): string {
 
 function loadCanvasImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
-    const img = new Image();
+    const img = new window.Image();
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error(`Failed to load image: ${src}`));
     img.src = src;
@@ -558,14 +559,24 @@ export function QrStudio({
       ctx.fill();
     }
 
+    let crestDrawn = false;
+    try {
+      const crestImg = await loadCanvasImage("/art/jpia-dlsl-crest.png");
+      ctx.drawImage(crestImg, 104, 1408, 76, 76);
+      crestDrawn = true;
+    } catch {
+      crestDrawn = false;
+    }
+
+    const leftTextX = crestDrawn ? 198 : 104;
     ctx.textAlign = "left";
     ctx.fillStyle = "#F4D684";
     ctx.font = `500 23px ${serifFont}`;
-    ctx.fillText("Junior Philippine Institute of Accountants", 104, 1438);
+    ctx.fillText("Junior Philippine Institute of Accountants", leftTextX, 1438);
 
     ctx.fillStyle = "#CBBAD9";
     ctx.font = `400 19px ${sansFont}`;
-    ctx.fillText("De La Salle Lipa Local Chapter", 104, 1470);
+    ctx.fillText("De La Salle Lipa Local Chapter", leftTextX, 1470);
 
     ctx.textAlign = "right";
     ctx.fillStyle = "#F4D684";
@@ -758,12 +769,22 @@ export function QrStudio({
 
             <div className={styles.posterFooter}>
               <div className={styles.posterFooterLeft}>
-                <span className={styles.posterFooterOrg}>
-                  Junior Philippine Institute of Accountants
-                </span>
-                <span className={styles.posterFooterSub}>
-                  De La Salle Lipa Local Chapter
-                </span>
+                <Image
+                  src="/art/jpia-dlsl-crest.png"
+                  alt="JPIA De La Salle Lipa"
+                  width={36}
+                  height={36}
+                  loading="eager"
+                  className={styles.posterCrest}
+                />
+                <div className={styles.posterFooterCopy}>
+                  <span className={styles.posterFooterOrg}>
+                    Junior Philippine Institute of Accountants
+                  </span>
+                  <span className={styles.posterFooterSub}>
+                    De La Salle Lipa Local Chapter
+                  </span>
+                </div>
               </div>
               <div className={styles.posterFooterRight}>
                 <span className={styles.posterFooterKairos}>KAIROS JPIA</span>

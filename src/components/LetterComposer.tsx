@@ -8,6 +8,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import {
   addMonthsToDateString,
@@ -852,12 +853,22 @@ export function LetterComposer({
 
       <footer className={styles.footer}>
         <div className={styles.footerIdentity}>
-          <p className={styles.footerOrg}>
-            Junior Philippine Institute of Accountants
-          </p>
-          <p className={styles.footerChapter}>
-            De La Salle Lipa Local Chapter · KAIROS JPIA
-          </p>
+          <Image
+            src="/art/jpia-dlsl-crest.png"
+            alt="JPIA De La Salle Lipa"
+            width={42}
+            height={42}
+            loading="eager"
+            className={styles.footerCrest}
+          />
+          <div className={styles.footerIdentityCopy}>
+            <p className={styles.footerOrg}>
+              Junior Philippine Institute of Accountants
+            </p>
+            <p className={styles.footerChapter}>
+              De La Salle Lipa Local Chapter · KAIROS JPIA
+            </p>
+          </div>
         </div>
         {kioskMode ? (
           <ul
